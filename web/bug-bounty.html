@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeRush — Bug Bounty</title>
+  <link rel="stylesheet" href="/css/main.css">
+  <script src="/js/api.js" defer></script>
+  <script src="/js/bug.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Main navigation">
+      <a class="brand" href="/">CodeRush</a>
+      <ul class="nav-links">
+        <li><a href="/dashboard.html">Dashboard</a></li>
+        <li><a href="/daily.html">Daily Challenge</a></li>
+        <li><a href="/quiz.html">Complete the Code</a></li>
+        <li><a href="/bug-bounty.html">Bug Bounty</a></li>
+        <li><a href="/leaderboard.html">Leaderboard</a></li>
+        <li><a href="/admin.html">Admin</a></li>
+        <li><a href="/login.html">Login</a></li>
+        <li><a href="/register.html">Register</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1>Mode C: Bug Bounty</h1>
+
+    <section class="placeholder-box">
+      <span class="todo-badge">TODO(Hussein &amp; Athar)</span>
+      <h2>Bug Bounty Shooting Gallery Placeholder</h2>
+      <p>Load questions from <code>GET /api/bug-questions</code>, render clickable numbered lines of buggy code with a live timer, and submit shots to <code>POST /api/bug-questions/:id/attempts</code>.</p>
+      <p id="bug-status" class="status-message"></p>
+    </section>
+  </main>
+</body>
+</html>
