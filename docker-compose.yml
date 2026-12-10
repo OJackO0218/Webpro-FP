@@ -1,0 +1,23 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: coderush-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-change_me_db_password}
+      MYSQL_DATABASE: ${DB_NAME:-coderush}
+      MYSQL_USER: ${DB_USER:-coderush}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-change_me_db_password}
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - coderush_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  coderush_mysql_data:
