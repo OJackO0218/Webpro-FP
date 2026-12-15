@@ -1,40 +1,1168 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CodeRush — Home</title>
-  <link rel="stylesheet" href="/css/main.css">
-  <script src="/js/api.js" defer></script>
-  <script src="/js/auth.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeRush — Interactive Programming Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F6F4EF;
+  --surface: #EFECE6;
+  --code-bg: #EAE6DF;
+  --ink: #141413;
+  --muted: #6E6C66;
+  --faint: #9E9B93;
+  --rule: #DCD8CE;
+  --accent: #C83E2B;
+  --ok: #1E5E3A;
+  --warn: #9E6B14;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+[data-theme="carbon"] {
+  --bg: #111110;
+  --surface: #181816;
+  --code-bg: #151513;
+  --ink: #ECEAE4;
+  --muted: #8E8C84;
+  --faint: #5A5852;
+  --rule: #282724;
+  --accent: #E05A47;
+  --ok: #4CA973;
+  --warn: #D49B35;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: background-color .2s ease, color .2s ease;
+}
+button, input, select, textarea { font: inherit; color: inherit; background: none; border: none; }
+button { cursor: pointer; }
+a { color: var(--ink); text-underline-offset: 3px; }
+code { font-family: var(--mono); font-size: .88em; background: var(--surface); padding: 1px 5px; }
+.hidden { display: none !important; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.serif { font-family: var(--serif); }
+.italic { font-style: italic; }
+.muted { color: var(--muted); }
+.right { text-align: right; }
+
+.kicker {
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--muted);
+}
+.display {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.25rem, 4vw, 3.35rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.h1 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 2.8vw, 2.35rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+.h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.4rem;
+  line-height: 1.25;
+}
+p { line-height: 1.65; font-size: .95rem; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  padding: 10px 18px;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  background: transparent;
+  transition: background .15s, color .15s, opacity .15s;
+}
+.btn:hover:not(:disabled) { background: var(--ink); color: var(--bg); }
+.btn-solid { background: var(--ink); color: var(--bg); }
+.btn-solid:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-ghost { border-color: var(--rule); color: var(--muted); }
+.btn-ghost:hover:not(:disabled) { border-color: var(--ink); color: var(--ink); background: transparent; }
+.btn-danger { border-color: var(--rule); color: var(--accent); }
+.btn-danger:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-sm { padding: 6px 11px; font-size: 11px; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+
+.tag {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  padding: 2px 7px;
+  border: 1px solid var(--rule);
+  color: var(--muted);
+}
+.tag.accent { border-color: var(--accent); color: var(--accent); }
+.tag.ok { border-color: var(--ok); color: var(--ok); }
+
+header {
+  border-bottom: 1px solid var(--rule);
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.masthead {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 32px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.brand { display: flex; align-items: baseline; gap: 12px; cursor: pointer; }
+.brand-title { font-family: var(--serif); font-size: 1.45rem; letter-spacing: -0.02em; }
+.brand-sub { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .06em; }
+.nav-links { display: flex; align-items: center; height: 100%; }
+.nav-link {
+  height: 100%;
+  padding: 0 16px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: .04em;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color .15s;
+}
+.nav-link .idx { color: var(--faint); font-size: 10px; }
+.nav-link:hover { color: var(--ink); }
+.nav-link.active { color: var(--ink); border-bottom-color: var(--ink); }
+.nav-meta { display: flex; align-items: center; gap: 16px; font-family: var(--mono); font-size: 12px; }
+.meta-divider { width: 1px; height: 14px; background: var(--rule); }
+.score-flash { color: var(--accent); transition: color .3s; }
+
+main { max-width: 1280px; width: 100%; margin: 0 auto; padding: 48px 32px 80px; flex: 1; }
+.field-group { margin-bottom: 20px; }
+.field-label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.input {
+  width: 100%;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ink);
+  font-size: 1rem;
+  background: transparent;
+  transition: border-color .15s;
+}
+.input:focus { outline: none; border-bottom-color: var(--accent); }
+.input-box { width: 100%; padding: 10px 12px; border: 1px solid var(--rule); background: var(--bg); font-size: .92rem; }
+.input-box:focus { outline: none; border-color: var(--ink); }
+textarea.input-box { font-family: var(--mono); font-size: 13px; min-height: 110px; resize: vertical; }
+
+#view-login { min-height: 75vh; display: grid; grid-template-columns: 1.2fr 1fr; gap: 64px; align-items: center; }
+.editorial-lead { border-right: 1px solid var(--rule); padding-right: 64px; }
+.editorial-lead .display { margin: 16px 0 24px; }
+.spec-list { margin-top: 36px; border-top: 1px solid var(--rule); }
+.spec-row { display: grid; grid-template-columns: 48px 180px 1fr; padding: 14px 0; border-bottom: 1px solid var(--rule); font-size: .9rem; align-items: baseline; }
+.auth-panel { max-width: 380px; }
+.footnote { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--rule); font-family: var(--mono); font-size: 11px; line-height: 1.6; color: var(--muted); }
+
+.index-header { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 28px; border-bottom: 1px solid var(--ink); }
+.ledger { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--rule); }
+.ledger-cell { padding: 22px 24px; border-right: 1px solid var(--rule); }
+.ledger-cell:first-child { padding-left: 0; }
+.ledger-cell:last-child { border-right: none; }
+.ledger-val { font-family: var(--serif); font-size: 2.2rem; line-height: 1.1; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.modes-grid { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--ink); }
+.mode-col { padding: 36px 28px; border-right: 1px solid var(--rule); display: flex; flex-direction: column; justify-content: space-between; min-height: 330px; cursor: pointer; transition: background-color .15s; }
+.mode-col:first-child { padding-left: 0; }
+.mode-col:last-child { border-right: none; padding-right: 0; }
+.mode-col:hover { background: var(--surface); }
+.mode-col:first-child:hover { padding-left: 20px; }
+.mode-col:last-child:hover { padding-right: 20px; }
+.mode-num { font-family: var(--mono); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; margin-bottom: 24px; }
+.mode-title { font-family: var(--serif); font-size: 1.75rem; font-weight: 400; margin-bottom: 12px; }
+.mode-foot { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 12px; }
+
+.split-workspace { display: grid; grid-template-columns: 1fr 1.25fr; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.spec-pane { padding: 32px 36px 32px 0; border-right: 1px solid var(--rule); }
+.spec-pane h3 { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 24px 0 8px; }
+.io-table { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--rule); margin-top: 8px; }
+.io-cell { padding: 10px 12px; font-family: var(--mono); font-size: 12.5px; background: var(--surface); }
+.io-cell + .io-cell { border-left: 1px solid var(--rule); }
+.io-cell small { display: block; font-size: 10px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.editor-pane { padding: 24px 0 32px 36px; display: flex; flex-direction: column; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--rule); gap: 12px; }
+.select { font-family: var(--mono); font-size: 12px; padding: 6px 10px; border: 1px solid var(--rule); background: var(--bg); }
+.editor-frame { display: flex; height: 340px; background: var(--code-bg); border-bottom: 1px solid var(--rule); }
+.gutter { padding: 16px 12px; min-width: 44px; text-align: right; font-family: var(--mono); font-size: 13px; line-height: 1.65; color: var(--faint); user-select: none; border-right: 1px solid var(--rule); overflow: hidden; }
+#code { flex: 1; padding: 16px; font-family: var(--mono); font-size: 13px; line-height: 1.65; resize: none; outline: none; white-space: pre; overflow: auto; tab-size: 4; }
+.judge-output { margin-top: 20px; }
+.verdict-banner { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--ink); font-family: var(--mono); font-size: 13px; }
+.verdict-banner.ok b { color: var(--ok); }
+.verdict-banner.bad b { color: var(--accent); }
+.tc-row { display: grid; grid-template-columns: 90px 1fr 130px 110px; padding: 10px 0; border-bottom: 1px solid var(--rule); font-family: var(--mono); font-size: 12px; align-items: center; }
+.tc-row .ok { color: var(--ok); }
+.tc-row .bad { color: var(--accent); }
+
+.stage-head { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 24px; border-bottom: 1px solid var(--ink); margin-bottom: 32px; }
+.step-track { display: flex; gap: 6px; font-family: var(--mono); font-size: 12px; }
+.step-pip { padding: 4px 9px; border: 1px solid var(--rule); color: var(--muted); }
+.step-pip.cur { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+.step-pip.ok { border-color: var(--ok); color: var(--ok); }
+.step-pip.bad { border-color: var(--accent); color: var(--accent); }
+
+.cloze-sheet { max-width: 820px; margin: 0 auto; }
+.cloze-pre { background: var(--code-bg); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 28px 32px; font-family: var(--mono); font-size: 15px; line-height: 2; overflow-x: auto; margin: 20px 0; }
+.blank { font-family: var(--mono); font-size: 15px; border-bottom: 1.5px solid var(--ink); background: var(--bg); padding: 1px 8px; text-align: center; outline: none; transition: border-color .15s, background .15s; }
+.blank:focus { border-bottom-color: var(--accent); }
+.blank.ok { border-bottom-color: var(--ok); color: var(--ok); }
+.blank.bad { border-bottom-color: var(--accent); color: var(--accent); }
+
+.notice { padding: 16px 20px; border-left: 2px solid var(--ink); background: var(--surface); font-size: .9rem; display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 20px 0; }
+.notice.ok { border-left-color: var(--ok); }
+.notice.bad { border-left-color: var(--accent); }
+
+.range-hud { display: grid; grid-template-columns: repeat(4, auto) 1fr auto; align-items: center; gap: 28px; padding: 14px 0; border-bottom: 1px solid var(--rule); font-family: var(--mono); font-size: 12px; margin-bottom: 20px; }
+.time-track { height: 3px; background: var(--rule); position: relative; overflow: hidden; }
+.time-fill { height: 100%; width: 100%; background: var(--ink); transition: width .1s linear; }
+.time-fill.low { background: var(--accent); }
+.range-wrap { position: relative; border: 1px solid var(--ink); background: linear-gradient(to right, var(--rule) 1px, transparent 1px) 0 0 / 48px 48px, linear-gradient(to bottom, var(--rule) 1px, transparent 1px) 0 0 / 48px 48px, var(--code-bg); min-height: 360px; overflow: hidden; }
+.range-wrap.playing, .range-wrap.playing * { cursor: none; }
+.range-stage { padding: 36px 40px; display: flex; flex-direction: column; gap: 10px; }
+.target-line { display: inline-flex; align-items: center; gap: 16px; padding: 8px 16px; background: var(--bg); border: 1px solid var(--rule); width: fit-content; min-width: 58%; font-family: var(--mono); font-size: 14px; transition: border-color .12s, background .12s; animation: drift 3.6s ease-in-out infinite alternate; }
+.range-wrap.static .target-line { animation: none; }
+.target-line:hover { border-color: var(--ink); }
+.target-line .ln { color: var(--faint); font-size: 11px; width: 22px; text-align: right; user-select: none; }
+.target-line code { background: none; padding: 0; font-size: 14px; white-space: pre; }
+.target-line.hit { animation: none; border-color: var(--ok); background: var(--surface); }
+.target-line.hit code { text-decoration: line-through; color: var(--muted); }
+.target-line.miss { border-color: var(--accent); }
+.target-line.reveal { animation: none; border-color: var(--warn); }
+@keyframes drift { from { transform: translateX(0px); } to { transform: translateX(28px); } }
+
+#reticle { position: absolute; width: 28px; height: 28px; transform: translate(-50%, -50%); pointer-events: none; z-index: 10; }
+#reticle::before, #reticle::after { content: ""; position: absolute; background: var(--accent); }
+#reticle::before { left: 50%; top: 0; bottom: 0; width: 1px; transform: translateX(-50%); }
+#reticle::after { top: 50%; left: 0; right: 0; height: 1px; transform: translateY(-50%); }
+.reticle-ring { position: absolute; inset: 5px; border: 1px solid var(--accent); border-radius: 50%; }
+.reticle-coords { position: absolute; left: 20px; top: 18px; font-family: var(--mono); font-size: 9px; color: var(--accent); white-space: nowrap; letter-spacing: .04em; }
+.shot-mark { position: absolute; width: 8px; height: 8px; border: 1px solid var(--accent); border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; animation: pulseOut .45s ease-out forwards; }
+@keyframes pulseOut { to { width: 36px; height: 36px; opacity: 0; } }
+.stamp { position: absolute; transform: translate(-50%, -50%); font-family: var(--mono); font-size: 11px; letter-spacing: .08em; padding: 2px 6px; border: 1px solid currentColor; background: var(--bg); pointer-events: none; animation: stampRise .75s ease-out forwards; }
+.stamp.good { color: var(--ok); }
+.stamp.bad { color: var(--accent); }
+@keyframes stampRise { to { transform: translate(-50%, -170%); opacity: 0; } }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 14px 12px; text-align: left; border-bottom: 1px solid var(--rule); font-size: .92rem; }
+th { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--ink); }
+tr.me td { background: var(--surface); font-weight: 500; }
+.admin-layout { display: grid; grid-template-columns: 360px 1fr; gap: 48px; align-items: start; }
+
+.interstitial { padding: 64px 24px; text-align: center; max-width: 460px; margin: 0 auto; }
+.interstitial .h1 { margin: 10px 0 12px; }
+.interstitial .btn { margin-top: 24px; }
+
+#toasts { position: fixed; bottom: 24px; right: 24px; display: flex; flex-direction: column; gap: 8px; z-index: 50; }
+.toast { background: var(--ink); color: var(--bg); font-family: var(--mono); font-size: 12px; padding: 12px 18px; letter-spacing: .03em; transition: opacity .25s, transform .25s; }
+.toast.out { opacity: 0; transform: translateY(8px); }
+
+@media (max-width: 920px) {
+  #view-login, .split-workspace, .modes-grid, .admin-layout { grid-template-columns: 1fr; }
+  .editorial-lead { border-right: none; padding-right: 0; border-bottom: 1px solid var(--rule); padding-bottom: 32px; }
+  .ledger { grid-template-columns: repeat(2, 1fr); }
+  .mode-col, .spec-pane, .editor-pane { border-right: none; padding-left: 0; padding-right: 0; }
+  .mode-col { border-bottom: 1px solid var(--rule); min-height: auto; }
+  .masthead { overflow-x: auto; }
+}
+</style>
 </head>
 <body>
-  <header class="site-header">
-    <nav class="site-nav" aria-label="Main navigation">
-      <a class="brand" href="/">CodeRush</a>
-      <ul class="nav-links">
-        <li><a href="/dashboard.html">Dashboard</a></li>
-        <li><a href="/daily.html">Daily Challenge</a></li>
-        <li><a href="/quiz.html">Complete the Code</a></li>
-        <li><a href="/bug-bounty.html">Bug Bounty</a></li>
-        <li><a href="/leaderboard.html">Leaderboard</a></li>
-        <li><a href="/admin.html">Admin</a></li>
-        <li><a href="/login.html">Login</a></li>
-        <li><a href="/register.html">Register</a></li>
-      </ul>
+
+<header id="nav" class="hidden">
+  <div class="masthead">
+    <div class="brand" data-view="dashboard">
+      <span class="brand-title">CodeRush</span>
+      <span class="brand-sub">VOL. I</span>
+    </div>
+    <nav class="nav-links">
+      <button class="nav-link" data-view="dashboard"><span class="idx">00</span>Index</button>
+      <button class="nav-link" data-view="daily"><span class="idx">01</span>Daily Problem</button>
+      <button class="nav-link" data-view="complete"><span class="idx">02</span>Complete</button>
+      <button class="nav-link" data-view="bug"><span class="idx">03</span>Bug Bounty</button>
+      <button class="nav-link" data-view="leaderboard"><span class="idx">04</span>Standings</button>
+      <button class="nav-link hidden" id="admin-link" data-view="admin"><span class="idx">05</span>Archive</button>
     </nav>
-  </header>
+    <div class="nav-meta">
+      <span id="pts-wrap"><span id="pts">0</span> PTS</span>
+      <span class="meta-divider"></span>
+      <span id="nav-user" class="muted">guest</span>
+      <button class="btn btn-ghost btn-sm" id="theme-toggle" title="Switch paper/carbon theme">Carbon</button>
+      <button class="btn btn-ghost btn-sm" id="logout">Exit</button>
+    </div>
+  </div>
+</header>
 
-  <main class="container">
-    <h1>CodeRush</h1>
-    <p class="muted">Practise C, C++, and Python across three interactive programming game modes.</p>
+<main>
+<section class="view" id="view-login">
+  <div class="editorial-lead">
+    <div class="kicker">CodeRush — Interactive Programming Platform</div>
+    <h1 class="display">A daily practice in reading, completing, and <span class="italic">repairing</span> code.</h1>
+    <p class="muted">Three focused disciplines in C, C++, and Python, evaluated in an isolated Judge0 execution sandbox.</p>
+    <div class="spec-list">
+      <div class="spec-row"><span class="mono muted">01</span><span class="serif italic">Daily Problem</span><span class="muted">Write a complete solution verified against hidden test suites.</span></div>
+      <div class="spec-row"><span class="mono muted">02</span><span class="serif italic">Complete the Code</span><span class="muted">Supply the missing expressions in concise snippets.</span></div>
+      <div class="spec-row"><span class="mono muted">03</span><span class="serif italic">Bug Bounty</span><span class="muted">Identify and eliminate the defective line under time pressure.</span></div>
+    </div>
+  </div>
 
-    <section class="placeholder-box">
-      <span class="todo-badge">TODO(Hussein &amp; Athar)</span>
-      <h2>Landing Page Placeholder</h2>
-      <p>Build the hero overview of Daily Coding Challenge, Complete the Code, and Bug Bounty modes, with calls to action to register or log in.</p>
-      <p id="auth-status" class="status-message"></p>
-    </section>
-  </main>
+  <div class="auth-panel">
+    <div class="kicker" id="auth-kicker">Session Authentication</div>
+    <h2 class="h1" id="auth-title" style="margin: 6px 0 28px;">Sign in to continue</h2>
+    <form id="login-form" novalidate>
+      <div class="field-group hidden" id="username-group">
+        <label class="field-label" for="username">Candidate Handle</label>
+        <input class="input mono" id="username" autocomplete="username" placeholder="e.g. knuth_d">
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="email">Email Address</label>
+        <input class="input mono" id="email" type="email" autocomplete="email" placeholder="e.g. knuth@example.com">
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="password">Passphrase</label>
+        <input class="input" id="password" type="password" autocomplete="current-password" placeholder="Minimum 8 characters">
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:28px;">
+        <button class="btn btn-solid" id="auth-btn">Enter Platform →</button>
+        <a href="#" class="mono" style="font-size:12px;" id="auth-switch">Create account</a>
+      </div>
+    </form>
+    <div class="footnote">
+      Connected to Go backend API (<code>/api/auth/login</code>, <code>/api/auth/register</code>).
+    </div>
+  </div>
+</section>
+
+<section class="view hidden" id="view-dashboard">
+  <div class="index-header">
+    <div>
+      <div class="kicker">Candidate Dossier</div>
+      <h1 class="display" style="margin-top:6px;">Good evening, <span id="hello-name" class="italic"></span>.</h1>
+    </div>
+    <div class="mono muted" style="font-size:12px;">NEXT DAILY RESET IN <span class="countdown"></span></div>
+  </div>
+
+  <div class="ledger">
+    <div class="ledger-cell">
+      <div class="kicker">Cumulative Score</div>
+      <div class="ledger-val" id="stat-pts">0</div>
+    </div>
+    <div class="ledger-cell">
+      <div class="kicker">Role</div>
+      <div class="ledger-val" id="stat-role" style="font-size:1.55rem; text-transform:capitalize;">user</div>
+    </div>
+    <div class="ledger-cell">
+      <div class="kicker">Global Standing</div>
+      <div class="ledger-val" id="stat-rank">—</div>
+    </div>
+    <div class="ledger-cell">
+      <div class="kicker">Today's Problem</div>
+      <div class="ledger-val italic" id="stat-daily" style="font-size:1.55rem;">Pending</div>
+    </div>
+  </div>
+
+  <div class="modes-grid">
+    <article class="mode-col" data-view="daily">
+      <div>
+        <div class="mode-num"><span>DISCIPLINE 01</span><span>+150 PTS</span></div>
+        <h2 class="mode-title">Daily Coding Challenge</h2>
+        <p class="muted">Formulate a complete algorithm in C, C++, or Python. Evaluated against public and hidden test cases via Judge0.</p>
+      </div>
+      <div class="mode-foot"><span>C · C++ · PYTHON</span><span>OPEN WORKSPACE →</span></div>
+    </article>
+
+    <article class="mode-col" data-view="complete">
+      <div>
+        <div class="mode-num"><span>DISCIPLINE 02</span><span>50 PTS / QUIZ</span></div>
+        <h2 class="mode-title">Complete the Code</h2>
+        <p class="muted">Examine incomplete programs and supply the exact missing operators, base cases, or method calls.</p>
+      </div>
+      <div class="mode-foot"><span>EXERCISES</span><span>BEGIN SEQUENCE →</span></div>
+    </article>
+
+    <article class="mode-col" data-view="bug">
+      <div>
+        <div class="mode-num"><span>DISCIPLINE 03</span><span>TIMED BOUNTY</span></div>
+        <h2 class="mode-title">Bug Bounty</h2>
+        <p class="muted">Inspect moving lines of source code under a 20-second clock and eliminate the single line responsible for the defect.</p>
+      </div>
+      <div class="mode-foot"><span>TIMED · 3 LIVES</span><span>ENTER RANGE →</span></div>
+    </article>
+  </div>
+</section>
+
+<section class="view hidden" id="view-daily">
+  <div class="stage-head" style="border-bottom:none; padding-bottom:16px; margin-bottom:0;">
+    <div>
+      <div class="kicker">Discipline 01 · Daily Challenge</div>
+      <h1 class="h1" id="daily-title" style="margin-top:4px;">Loading...</h1>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span class="tag ok" id="daily-diff">Difficulty: —</span>
+      <span class="tag" id="daily-date">—</span>
+    </div>
+  </div>
+
+  <div class="split-workspace">
+    <div class="spec-pane">
+      <p id="daily-desc">Loading problem specification...</p>
+      <h3>Sample Test Cases</h3>
+      <div id="daily-samples"></div>
+    </div>
+
+    <div class="editor-pane">
+      <div class="toolbar">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="kicker">Compiler</span>
+          <select class="select" id="lang">
+            <option value="python">Python 3 (Judge0)</option>
+            <option value="c">C (GCC)</option>
+            <option value="cpp">C++ (G++)</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-ghost btn-sm" id="reset-code">Reset</button>
+          <button class="btn btn-solid btn-sm" id="submit-btn">Submit Solution →</button>
+        </div>
+      </div>
+
+      <div class="editor-frame">
+        <div class="gutter" id="gutter"></div>
+        <textarea id="code" spellcheck="false"></textarea>
+      </div>
+
+      <div id="results" class="judge-output">
+        <p class="mono muted" style="font-size:12px;">Awaiting submission to <code>POST /api/submissions</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="view hidden" id="view-complete">
+  <div class="stage-head">
+    <div>
+      <div class="kicker">Discipline 02 · Cloze Syntax</div>
+      <h1 class="h1" style="margin-top:4px;">Complete the Code</h1>
+    </div>
+    <div class="step-track" id="quiz-dots"></div>
+  </div>
+  <div class="cloze-sheet" id="quiz-box"></div>
+</section>
+
+<section class="view hidden" id="view-bug">
+  <div class="stage-head" style="margin-bottom:16px;">
+    <div>
+      <div class="kicker">Discipline 03 · Defect Isolation</div>
+      <h1 class="h1" style="margin-top:4px;">Bug Bounty</h1>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <button class="btn btn-ghost btn-sm" id="motion-toggle">Target Motion: On</button>
+    </div>
+  </div>
+
+  <div class="range-hud hidden" id="hud">
+    <div>TARGET <b id="hud-q">01/05</b></div>
+    <div>BOUNTY <b id="hud-score">0</b></div>
+    <div>INTEGRITY <b id="hud-lives">III</b></div>
+    <div>CLOCK <b id="hud-time">20.0s</b></div>
+    <div class="time-track"><div class="time-fill" id="timer-bar"></div></div>
+    <div class="muted">SELECT DEFECTIVE LINE</div>
+  </div>
+
+  <div id="bug-task" style="margin-bottom:14px; font-size:.95rem;"></div>
+
+  <div class="range-wrap" id="gallery-wrap">
+    <div id="reticle" class="hidden">
+      <div class="reticle-ring"></div>
+      <span class="reticle-coords" id="reticle-coords">0, 0</span>
+    </div>
+    <div class="range-stage" id="gallery"></div>
+  </div>
+  <div id="bug-feedback"></div>
+</section>
+
+<section class="view hidden" id="view-leaderboard">
+  <div class="stage-head">
+    <div>
+      <div class="kicker">Discipline 04 · Order of Merit</div>
+      <h1 class="h1" style="margin-top:4px;">Global Standings</h1>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <select class="select" id="lb-mode">
+        <option value="">All Modes</option>
+        <option value="daily">Daily Challenge</option>
+        <option value="quiz">Complete the Code</option>
+        <option value="bug">Bug Bounty</option>
+      </select>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:90px;">Standing</th>
+        <th>Candidate</th>
+        <th class="right" style="width:160px;">Cumulative Score</th>
+      </tr>
+    </thead>
+    <tbody id="lb-body"></tbody>
+  </table>
+</section>
+
+<section class="view hidden" id="view-admin">
+  <div class="stage-head">
+    <div>
+      <div class="kicker">Discipline 05 · Restricted Access</div>
+      <h1 class="h1" style="margin-top:4px;">Question Archive &amp; CRUD</h1>
+    </div>
+    <span class="tag accent">Role: Administrator</span>
+  </div>
+
+  <div class="admin-layout">
+    <form id="admin-form">
+      <div class="kicker" id="aq-heading" style="margin-bottom:16px;">New Challenge</div>
+      <div class="field-group">
+        <label class="field-label">Title</label>
+        <input class="input-box" id="aq-title" placeholder="e.g. Parity Summation" required>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Difficulty</label>
+        <select class="input-box mono" id="aq-diff">
+          <option value="easy">easy</option>
+          <option value="medium">medium</option>
+          <option value="hard">hard</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Publish Date</label>
+        <input class="input-box mono" id="aq-date" type="date" required>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Description</label>
+        <textarea class="input-box" id="aq-desc" placeholder="Problem specification..."></textarea>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Starter Code</label>
+        <textarea class="input-box" id="aq-code" placeholder="Starter template..."></textarea>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-solid">Commit Entry</button>
+        <button type="button" class="btn btn-ghost hidden" id="aq-cancel">Cancel</button>
+      </div>
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th style="width:110px;">Difficulty</th>
+          <th style="width:120px;">Date</th>
+          <th class="right" style="width:150px;">Operations</th>
+        </tr>
+      </thead>
+      <tbody id="admin-body"></tbody>
+    </table>
+  </div>
+</section>
+</main>
+
+<div id="toasts"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const pad2 = n => String(n).padStart(2,'0');
+
+const state = { user:null, role:'user', points:0, dailySolved:false, motion:true, dailyChallenge:null, quizzes:[], bugs:[] };
+
+function toast(msg){
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.classList.add('out'), 2500);
+  setTimeout(() => t.remove(), 2800);
+}
+
+function getCookie(name){
+  const m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+  return m ? decodeURIComponent(m[1]) : '';
+}
+
+async function apiFetch(path, opts = {}){
+  const headers = {'Content-Type': 'application/json', ...(opts.headers || {})};
+  const csrf = getCookie('csrf_token');
+  if(csrf && opts.method && opts.method !== 'GET') headers['X-CSRF-Token'] = csrf;
+  const res = await fetch(path, {credentials: 'same-origin', ...opts, headers});
+  if(res.status === 204) return null;
+  const data = await res.json().catch(() => ({}));
+  if(!res.ok){
+    const msg = data?.error?.message || `HTTP ${res.status}`;
+    const err = new Error(msg);
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
+function addPoints(n){
+  if(!n) return;
+  state.points = Math.max(0, state.points + n);
+  $('#pts').textContent = state.points;
+  const w = $('#pts-wrap');
+  w.classList.add('score-flash');
+  setTimeout(() => w.classList.remove('score-flash'), 600);
+  updateStats();
+}
+
+function updateStats(){
+  $('#stat-pts').textContent = state.points;
+  $('#stat-role').textContent = state.role;
+  $('#stat-daily').textContent = state.dailySolved ? 'Completed' : 'Pending';
+}
+
+/* ================= THEME TOGGLE ================= */
+$('#theme-toggle').addEventListener('click', () => {
+  const dark = document.documentElement.getAttribute('data-theme') === 'carbon';
+  if(dark){
+    document.documentElement.removeAttribute('data-theme');
+    $('#theme-toggle').textContent = 'Carbon';
+  } else {
+    document.documentElement.setAttribute('data-theme', 'carbon');
+    $('#theme-toggle').textContent = 'Paper';
+  }
+});
+
+/* ================= ROUTING ================= */
+function show(view){
+  if(view === 'admin' && state.role !== 'admin'){ toast('403 — Restricted to administrators'); return; }
+  $$('.view').forEach(v => v.classList.add('hidden'));
+  $('#view-' + view).classList.remove('hidden');
+  $$('.nav-link').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  if(view !== 'bug') abortBug();
+  if(view === 'daily') loadDaily();
+  if(view === 'complete') loadQuizzes();
+  if(view === 'bug') loadBugs();
+  if(view === 'leaderboard') renderLeaderboard();
+  if(view === 'admin') renderAdmin();
+  if(view === 'dashboard') updateStats();
+  window.scrollTo(0, 0);
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-view]');
+  if(t && state.user) show(t.dataset.view);
+});
+
+/* ================= AUTH ================= */
+let registering = false;
+$('#auth-switch').addEventListener('click', e => {
+  e.preventDefault();
+  registering = !registering;
+  $('#username-group').classList.toggle('hidden', !registering);
+  $('#auth-kicker').textContent = registering ? 'Candidate Registration' : 'Session Authentication';
+  $('#auth-title').textContent = registering ? 'Create a dossier' : 'Sign in to continue';
+  $('#auth-btn').textContent = registering ? 'Register Handle →' : 'Enter Platform →';
+  $('#auth-switch').textContent = registering ? 'Back to sign in' : 'Create account';
+});
+
+function enterSession(user){
+  state.user = user.username || user.email;
+  state.role = user.role || 'user';
+  $('#nav').classList.remove('hidden');
+  $('#admin-link').classList.toggle('hidden', state.role !== 'admin');
+  $('#nav-user').textContent = state.user;
+  $('#hello-name').textContent = state.user;
+  show('dashboard');
+}
+
+$('#login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $('#email').value.trim(), password = $('#password').value, username = $('#username').value.trim();
+  if(!email) return toast('Email is required');
+  if(password.length < 8) return toast('Passphrase requires at least 8 characters');
+
+  try {
+    const endpoint = registering ? '/api/auth/register' : '/api/auth/login';
+    const payload = registering ? {username, email, password} : {email, password};
+    const res = await apiFetch(endpoint, {method:'POST', body:JSON.stringify(payload)});
+    enterSession(res.user || res);
+    toast(`Authenticated as ${state.user}`);
+  } catch (err) {
+    toast(err.message);
+  }
+});
+
+$('#logout').addEventListener('click', async () => {
+  try { await apiFetch('/api/auth/logout', {method:'POST'}); } catch(_) {}
+  location.reload();
+});
+
+/* ================= COUNTDOWN ================= */
+function tick(){
+  const now = new Date(), mid = new Date(now);
+  mid.setHours(24,0,0,0);
+  const d = mid - now;
+  const txt = `${pad2(Math.floor(d/3.6e6))}:${pad2(Math.floor(d/6e4)%60)}:${pad2(Math.floor(d/1000)%60)}`;
+  $$('.countdown').forEach(c => c.textContent = txt);
+}
+setInterval(tick, 1000);
+
+/* ================= 01 / DAILY CHALLENGE ================= */
+const codeEl = $('#code'), gutter = $('#gutter');
+let curLang = 'python';
+
+function updateGutter(){
+  const n = codeEl.value.split('\n').length;
+  gutter.innerHTML = Array.from({length:n}, (_, i) => pad2(i + 1)).join('<br>');
+  gutter.scrollTop = codeEl.scrollTop;
+}
+codeEl.addEventListener('input', updateGutter);
+codeEl.addEventListener('scroll', () => gutter.scrollTop = codeEl.scrollTop);
+codeEl.addEventListener('keydown', e => {
+  if(e.key !== 'Tab') return;
+  e.preventDefault();
+  const s = codeEl.selectionStart, en = codeEl.selectionEnd;
+  codeEl.value = codeEl.value.slice(0, s) + '    ' + codeEl.value.slice(en);
+  codeEl.selectionStart = codeEl.selectionEnd = s + 4;
+  updateGutter();
+});
+$('#lang').addEventListener('change', e => { curLang = e.target.value; });
+$('#reset-code').addEventListener('click', () => {
+  codeEl.value = state.dailyChallenge?.starter_code || '';
+  updateGutter();
+});
+
+async function loadDaily(){
+  try {
+    const ch = await apiFetch('/api/challenges/daily');
+    state.dailyChallenge = ch;
+    $('#daily-title').textContent = ch.title;
+    $('#daily-diff').textContent = `Difficulty: ${ch.difficulty}`;
+    $('#daily-date').textContent = ch.publish_date;
+    $('#daily-desc').textContent = ch.description;
+    if(!codeEl.value) { codeEl.value = ch.starter_code || ''; updateGutter(); }
+    $('#daily-samples').innerHTML = (ch.sample_test_cases || []).map(tc => `
+      <div class="io-table" style="margin-bottom:10px;">
+        <div class="io-cell"><small>Standard Input</small>${esc(tc.input)}</div>
+        <div class="io-cell"><small>Standard Output</small>${esc(tc.expected_output)}</div>
+      </div>`).join('');
+  } catch (err) {
+    $('#daily-title').textContent = 'Unavailable';
+    $('#daily-desc').textContent = err.message;
+  }
+}
+
+$('#submit-btn').addEventListener('click', async () => {
+  if(!state.dailyChallenge) return toast('No active daily challenge');
+  const out = $('#results');
+  out.innerHTML = `<div class="mono muted" style="font-size:12px;">DISPATCHED TO JUDGE0 SANDBOX · EXECUTING...</div>`;
+  $('#submit-btn').disabled = true;
+  try {
+    const r = await apiFetch('/api/submissions', {
+      method:'POST',
+      body: JSON.stringify({challenge_id: state.dailyChallenge.id, language: curLang, source_code: codeEl.value})
+    });
+    const ok = r.status === 'accepted';
+    out.innerHTML = `
+      <div class="verdict-banner ${ok ? 'ok' : 'bad'}">
+        <b>VERDICT: ${esc(String(r.status).toUpperCase())}</b>
+        <span class="muted">${r.time_ms || 0}ms / ${r.memory_kb || 0}KB</span>
+      </div>
+      ${r.stdout ? `<pre class="cloze-pre" style="padding:12px;margin:10px 0;">${esc(r.stdout)}</pre>` : ''}
+      ${r.stderr ? `<pre class="cloze-pre" style="padding:12px;margin:10px 0;color:var(--accent);">${esc(r.stderr)}</pre>` : ''}`;
+    if(ok && !state.dailySolved){
+      state.dailySolved = true;
+      addPoints(r.points || 150);
+      toast(`Daily Problem Solved · +${r.points || 150} PTS`);
+    }
+  } catch (err) {
+    out.innerHTML = `<div class="notice bad"><span>${esc(err.message)}</span></div>`;
+  } finally {
+    $('#submit-btn').disabled = false;
+  }
+});
+
+/* ================= 02 / COMPLETE THE CODE ================= */
+let qi = 0, quizResults = [], quizChecked = false;
+
+async function loadQuizzes(){
+  try {
+    state.quizzes = await apiFetch('/api/quizzes');
+    qi = 0; quizResults = [];
+    renderQuiz();
+  } catch (err) {
+    $('#quiz-box').innerHTML = `<div class="notice bad"><span>${esc(err.message)}</span></div>`;
+  }
+}
+
+function renderDots(){
+  $('#quiz-dots').innerHTML = state.quizzes.map((_, i) =>
+    `<span class="step-pip ${quizResults[i] === true ? 'ok' : quizResults[i] === false ? 'bad' : i === qi ? 'cur' : ''}">${pad2(i+1)}</span>`).join('');
+}
+
+function renderQuiz(){
+  quizChecked = false;
+  renderDots();
+  const box = $('#quiz-box');
+  if(!state.quizzes.length){
+    box.innerHTML = `<div class="interstitial"><h2 class="h1">No quizzes available.</h2></div>`;
+    return;
+  }
+  if(qi >= state.quizzes.length){
+    const correct = quizResults.filter(Boolean).length;
+    box.innerHTML = `
+      <div class="interstitial">
+        <div class="kicker">Sequence Concluded</div>
+        <h2 class="h1">${correct} of ${state.quizzes.length} verified.</h2>
+        <button class="btn btn-solid" id="quiz-restart">Repeat Sequence →</button>
+      </div>`;
+    $('#quiz-restart').onclick = () => { qi = 0; quizResults = []; renderQuiz(); };
+    return;
+  }
+  const q = state.quizzes[qi];
+  const codeHtml = esc(q.code_template || '').replace(/___/g, '<input class="blank" id="quiz-blank" size="10" autocomplete="off" spellcheck="false">');
+  box.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:baseline;">
+      <div><span class="tag">${esc(q.language)}</span> <span class="h2" style="margin-left:10px;">${esc(q.title)}</span></div>
+      <span class="mono muted" style="font-size:12px;">EXERCISE ${pad2(qi+1)} / ${pad2(state.quizzes.length)}</span>
+    </div>
+    <pre class="cloze-pre">${codeHtml}</pre>
+    <div id="quiz-feedback"></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:20px;">
+      <span class="mono muted" style="font-size:11px;">PRESS ENTER TO EVALUATE</span>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-ghost" id="quiz-skip">Pass</button>
+        <button class="btn btn-solid" id="quiz-check">Evaluate →</button>
+      </div>
+    </div>`;
+
+  const inp = $('#quiz-blank');
+  if(inp){ inp.focus(); inp.addEventListener('keydown', e => { if(e.key === 'Enter') checkQuiz(); }); }
+  $('#quiz-check').onclick = checkQuiz;
+  $('#quiz-skip').onclick = () => { quizResults[qi] = false; qi++; renderQuiz(); };
+}
+
+async function checkQuiz(){
+  if(quizChecked){ qi++; renderQuiz(); return; }
+  const q = state.quizzes[qi], inp = $('#quiz-blank');
+  if(!inp || !inp.value.trim()) return toast('Complete the blank expression before evaluating');
+  try {
+    const r = await apiFetch(`/api/quizzes/${q.id}/answers`, {method:'POST', body:JSON.stringify({answer: inp.value.trim()})});
+    inp.classList.add(r.correct ? 'ok' : 'bad');
+    inp.readOnly = true;
+    quizChecked = true;
+    quizResults[qi] = r.correct;
+    $('#quiz-feedback').innerHTML = r.correct
+      ? `<div class="notice ok"><span><b>VERIFIED (+${r.points} PTS)</b> — ${esc(r.explanation)}</span></div>`
+      : `<div class="notice bad"><span><b>MISMATCH</b> — ${esc(r.explanation)}</span></div>`;
+    if(r.correct) addPoints(r.points);
+    $('#quiz-check').textContent = qi === state.quizzes.length - 1 ? 'View Summary →' : 'Next Exercise →';
+    $('#quiz-skip').classList.add('hidden');
+    renderDots();
+  } catch (err) {
+    toast(err.message);
+  }
+}
+
+/* ================= 03 / BUG BOUNTY ================= */
+const BUG_TIME = 20;
+let bug = {active:false}, bugTimer = null;
+const wrap = $('#gallery-wrap'), ret = $('#reticle'), coords = $('#reticle-coords');
+
+$('#motion-toggle').addEventListener('click', () => {
+  state.motion = !state.motion;
+  wrap.classList.toggle('static', !state.motion);
+  $('#motion-toggle').textContent = `Target Motion: ${state.motion ? 'On' : 'Off'}`;
+});
+
+function stopBugTimer(){ clearInterval(bugTimer); bugTimer = null; }
+function abortBug(){ stopBugTimer(); bug.active = false; wrap.classList.remove('playing'); ret.classList.add('hidden'); }
+
+async function loadBugs(){
+  try {
+    state.bugs = await apiFetch('/api/bug-questions');
+    bugIntro();
+  } catch (err) {
+    $('#gallery').innerHTML = `<div class="interstitial"><p class="muted">${esc(err.message)}</p></div>`;
+  }
+}
+
+function bugIntro(){
+  if(bug.active) return;
+  $('#hud').classList.add('hidden');
+  $('#bug-task').innerHTML = '';
+  $('#bug-feedback').innerHTML = '';
+  $('#gallery').innerHTML = `
+    <div class="interstitial">
+      <div class="kicker">Inspection Range</div>
+      <h2 class="h1">Isolate the defective line.</h2>
+      <p class="muted">${state.bugs.length} snippets · ${BUG_TIME} seconds per snippet · 3 integrity lives.</p>
+      <button class="btn btn-solid" id="bug-start" ${state.bugs.length ? '' : 'disabled'}>Commence Inspection →</button>
+    </div>`;
+  $('#bug-start').onclick = startBug;
+}
+
+function startBug(){
+  bug = {active:true, i:0, score:0, lives:3, hits:0, time:BUG_TIME, locked:false};
+  $('#hud').classList.remove('hidden');
+  wrap.classList.add('playing');
+  loadBug();
+}
+
+function loadBug(){
+  const q = state.bugs[bug.i];
+  const lines = (q.buggy_code || '').split('\n');
+  bug.time = BUG_TIME;
+  bug.locked = false;
+  $('#bug-feedback').innerHTML = '';
+  $('#bug-task').innerHTML = `<span class="tag">${esc(q.language)}</span> <span style="margin-left:8px;"><b>${esc(q.title)}</b> (Expected: <code>${esc(q.expected_output)}</code>)</span>`;
+  $('#gallery').innerHTML = lines.map((l, i) =>
+    `<div class="target-line" data-line="${i+1}" style="animation-duration:${(2.8 + Math.random()*1.4).toFixed(2)}s;animation-delay:-${(Math.random()*2).toFixed(2)}s">
+      <span class="ln">${pad2(i+1)}</span><code>${l.trim() ? esc(l) : '&nbsp;'}</code>
+    </div>`).join('');
+  updateHud();
+  stopBugTimer();
+  bugTimer = setInterval(() => {
+    bug.time = Math.max(0, bug.time - 0.1);
+    updateHud();
+    if(bug.time <= 0){ stopBugTimer(); bug.locked = true; bug.lives--; bugFeedback(false, 'TIME EXPIRED', ''); }
+  }, 100);
+}
+
+function updateHud(){
+  $('#hud-q').textContent = `${pad2(bug.i+1)}/${pad2(state.bugs.length)}`;
+  $('#hud-score').textContent = bug.score;
+  $('#hud-lives').textContent = bug.lives > 0 ? 'I'.repeat(bug.lives) : '0';
+  $('#hud-time').textContent = bug.time.toFixed(1) + 's';
+  const pct = bug.time / BUG_TIME * 100, bar = $('#timer-bar');
+  bar.style.width = pct + '%';
+  bar.classList.toggle('low', pct < 30);
+}
+
+function bugFeedback(hit, label, explain){
+  const last = bug.i === state.bugs.length - 1 || bug.lives <= 0;
+  $('#bug-feedback').innerHTML = `
+    <div class="notice ${hit ? 'ok' : 'bad'}">
+      <span><b>${label}</b> ${explain ? '— ' + esc(explain) : ''}</span>
+      <button class="btn btn-solid btn-sm" id="bug-next">${last ? 'Final Report →' : 'Next Target →'}</button>
+    </div>`;
+  $('#bug-next').onclick = () => { if(last) endBug(); else { bug.i++; loadBug(); } };
+  updateHud();
+}
+
+function endBug(){
+  abortBug();
+  addPoints(bug.score);
+  $('#hud').classList.add('hidden');
+  $('#bug-task').innerHTML = '';
+  $('#bug-feedback').innerHTML = '';
+  $('#gallery').innerHTML = `
+    <div class="interstitial">
+      <div class="kicker">${bug.lives > 0 ? 'Inspection Complete' : 'Integrity Depleted'}</div>
+      <h2 class="h1">${bug.hits} of ${state.bugs.length} defects isolated.</h2>
+      <p class="muted">${bug.score} points recorded.</p>
+      <button class="btn btn-solid" id="bug-again">Re-enter Range →</button>
+    </div>`;
+  $('#bug-again').onclick = startBug;
+}
+
+function pos(e){ const r = wrap.getBoundingClientRect(); return {x:Math.round(e.clientX - r.left), y:Math.round(e.clientY - r.top)}; }
+function spawn(cls, x, y, txt=''){
+  const d = document.createElement('div');
+  d.className = cls; d.style.left = x + 'px'; d.style.top = y + 'px';
+  if(txt) d.textContent = txt;
+  wrap.appendChild(d);
+  setTimeout(() => d.remove(), 800);
+}
+
+wrap.addEventListener('mousemove', e => {
+  if(!wrap.classList.contains('playing')) return;
+  const {x,y} = pos(e);
+  ret.style.left = x + 'px'; ret.style.top = y + 'px';
+  coords.textContent = `${x}, ${y}`;
+  ret.classList.remove('hidden');
+});
+wrap.addEventListener('mouseleave', () => ret.classList.add('hidden'));
+
+$('#gallery').addEventListener('click', async e => {
+  if(!bug.active || bug.locked) return;
+  const {x,y} = pos(e);
+  spawn('shot-mark', x, y);
+  const t = e.target.closest('.target-line');
+  if(!t) return;
+
+  const q = state.bugs[bug.i];
+  const elapsedMs = Math.round((BUG_TIME - bug.time) * 1000);
+  try {
+    const r = await apiFetch(`/api/bug-questions/${q.id}/attempts`, {
+      method:'POST',
+      body: JSON.stringify({line_number: +t.dataset.line, elapsed_ms: elapsedMs})
+    });
+    if(r.correct){
+      stopBugTimer();
+      bug.locked = true;
+      bug.hits++;
+      bug.score += r.points;
+      t.classList.add('hit');
+      spawn('stamp good', x, y, `ELIMINATED +${r.points}`);
+      bugFeedback(true, `DEFECT ISOLATED (+${r.points} PTS)`, r.explanation);
+    } else {
+      bug.lives--;
+      t.classList.add('miss');
+      setTimeout(() => t.classList.remove('miss'), 400);
+      spawn('stamp bad', x, y, 'FALSE POSITIVE');
+      if(bug.lives <= 0){
+        stopBugTimer();
+        bug.locked = true;
+        bugFeedback(false, 'INTEGRITY DEPLETED', r.explanation);
+      } else {
+        updateHud();
+      }
+    }
+  } catch (err) {
+    toast(err.message);
+  }
+});
+
+/* ================= 04 / STANDINGS ================= */
+$('#lb-mode').addEventListener('change', renderLeaderboard);
+async function renderLeaderboard(){
+  const mode = $('#lb-mode').value;
+  try {
+    const rows = await apiFetch('/api/leaderboard' + (mode ? `?mode=${encodeURIComponent(mode)}` : ''));
+    $('#lb-body').innerHTML = rows.map(r => `
+      <tr class="${r.username === state.user ? 'me' : ''}">
+        <td class="mono muted">No. ${pad2(r.rank)}</td>
+        <td><span class="mono">${esc(r.username)}</span></td>
+        <td class="right mono">${r.total_points}</td>
+      </tr>`).join('');
+  } catch (err) {
+    $('#lb-body').innerHTML = `<tr><td colspan="3" class="muted">${esc(err.message)}</td></tr>`;
+  }
+}
+
+/* ================= 05 / ADMIN ARCHIVE ================= */
+let editingId = null;
+async function renderAdmin(){
+  try {
+    const rows = await apiFetch('/api/admin/challenges');
+    $('#admin-body').innerHTML = rows.map(q => `
+      <tr>
+        <td>${esc(q.title)}</td>
+        <td><span class="tag">${esc(q.difficulty)}</span></td>
+        <td class="mono muted">${esc(q.publish_date)}</td>
+        <td class="right" style="white-space:nowrap;">
+          <button class="btn btn-ghost btn-sm" data-edit="${q.id}">Edit</button>
+          <button class="btn btn-danger btn-sm" data-del="${q.id}">Delete</button>
+        </td>
+      </tr>`).join('');
+  } catch (err) {
+    $('#admin-body').innerHTML = `<tr><td colspan="4" class="muted">${esc(err.message)}</td></tr>`;
+  }
+}
+
+function resetAdminForm(){
+  editingId = null;
+  $('#admin-form').reset();
+  $('#aq-heading').textContent = 'New Challenge';
+  $('#aq-cancel').classList.add('hidden');
+}
+
+$('#admin-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const body = {
+    title: $('#aq-title').value.trim(),
+    difficulty: $('#aq-diff').value,
+    publish_date: $('#aq-date').value,
+    description: $('#aq-desc').value.trim(),
+    starter_code: $('#aq-code').value
+  };
+  try {
+    if(editingId){
+      await apiFetch(`/api/admin/challenges/${editingId}`, {method:'PUT', body:JSON.stringify(body)});
+      toast('Challenge updated');
+    } else {
+      await apiFetch('/api/admin/challenges', {method:'POST', body:JSON.stringify(body)});
+      toast('Challenge created');
+    }
+    resetAdminForm();
+    renderAdmin();
+  } catch (err) {
+    toast(err.message);
+  }
+});
+$('#aq-cancel').addEventListener('click', resetAdminForm);
+
+$('#admin-body').addEventListener('click', async e => {
+  const del = e.target.closest('[data-del]'), ed = e.target.closest('[data-edit]');
+  if(del){
+    try {
+      await apiFetch(`/api/admin/challenges/${del.dataset.del}`, {method:'DELETE'});
+      toast('Challenge removed');
+      renderAdmin();
+    } catch (err) { toast(err.message); }
+  }
+  if(ed){
+    try {
+      const q = await apiFetch(`/api/admin/challenges/${ed.dataset.edit}`);
+      editingId = q.id;
+      $('#aq-title').value = q.title;
+      $('#aq-diff').value = q.difficulty;
+      $('#aq-date').value = q.publish_date;
+      $('#aq-desc').value = q.description;
+      $('#aq-code').value = q.starter_code;
+      $('#aq-heading').textContent = `Modify Challenge #${q.id}`;
+      $('#aq-cancel').classList.remove('hidden');
+    } catch (err) { toast(err.message); }
+  }
+});
+
+/* ================= INIT ================= */
+tick();
+apiFetch('/api/me').then(me => enterSession(me)).catch(() => {});
+</script>
 </body>
 </html>
