@@ -22,6 +22,7 @@ import (
 	"github.com/OJackO0218/Webpro-FP/internal/router"
 	"github.com/alexedwards/scs/v2"
 	"github.com/gin-gonic/gin"
+	"github.com/jmoiron/sqlx"
 )
 
 func main() {
@@ -34,10 +35,11 @@ func main() {
 		gin.SetMode(gin.ReleaseMode)
 	}
 
+	var conn *sqlx.DB
 	if cfg.SkipDB {
 		log.Println("WARNING: SKIP_DB=true; starting server without a database connection (frontend development mode)")
 	} else {
-		conn, err := db.Connect(context.Background(), cfg.DSN())
+		conn, err = db.Connect(context.Background(), cfg.DSN())
 		if err != nil {
 			log.Fatalf("failed to connect to MySQL (%s:%s/%s): %v (set SKIP_DB=true to run without DB)",
 				cfg.DBHost, cfg.DBPort, cfg.DBName, err)
@@ -50,14 +52,20 @@ func main() {
 		log.Println("connected to MySQL database")
 	}
 
-	// TODO(Nella): Configure persistent session store (e.g., MySQL store) and cookie signing/encryption as needed.
+	// Session manager uses scs in-memory store by default so it works without extra schema changes.
+	// To persist sessions across restarts, add a `sessions` table migration and plug in scs/mysqlstore.
 	sessionManager := scs.New()
 	sessionManager.Lifetime = 24 * time.Hour
+	sessionManager.Cookie.Name = "coderush_session"
 	sessionManager.Cookie.HttpOnly = true
 	sessionManager.Cookie.SameSite = http.SameSiteLaxMode
 	sessionManager.Cookie.Secure = cfg.AppEnv == "production"
 
-	engine := router.New(sessionManager, "web")
+	engine := router.New(router.Deps{
+		DB:             conn,
+		SessionManager: sessionManager,
+		WebDir:         "web",
+	})
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.AppPort,
