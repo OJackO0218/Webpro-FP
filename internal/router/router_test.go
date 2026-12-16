@@ -159,10 +159,13 @@ func TestAuthSessionLifecycle(t *testing.T) {
 		t.Fatalf("expected session cookie to be set on register")
 	}
 
-	// 3. Authenticated request with session cookie should pass RequireAuth (reaches 501 stub on /api/me).
+	// 3. Authenticated request with session cookie should pass RequireAuth and return 200 on /api/me.
 	meRec := doJSON(h, http.MethodGet, "/api/me", nil, cookies)
-	if meRec.Code != http.StatusNotImplemented {
-		t.Fatalf("expected request to pass RequireAuth and hit 501 stub on /api/me, got %d", meRec.Code)
+	if meRec.Code != http.StatusOK {
+		t.Fatalf("expected 200 on /api/me, got %d", meRec.Code)
+	}
+	if strings.Contains(meRec.Body.String(), "password_hash") {
+		t.Fatalf("/api/me response must never expose password_hash")
 	}
 
 	// 4. Logout destroys the session.
@@ -191,8 +194,8 @@ func TestAuthSessionLifecycle(t *testing.T) {
 	}
 
 	meAfterLogin := doJSON(h, http.MethodGet, "/api/me", nil, loginCookies)
-	if meAfterLogin.Code != http.StatusNotImplemented {
-		t.Fatalf("expected authenticated session after login to pass RequireAuth, got %d", meAfterLogin.Code)
+	if meAfterLogin.Code != http.StatusOK {
+		t.Fatalf("expected 200 on /api/me after login, got %d", meAfterLogin.Code)
 	}
 }
 

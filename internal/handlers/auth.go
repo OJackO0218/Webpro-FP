@@ -13,6 +13,7 @@ import (
 	"net/mail"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/OJackO0218/Webpro-FP/internal/models"
 	"github.com/OJackO0218/Webpro-FP/internal/repository"
@@ -221,7 +222,41 @@ func (h *AuthHandler) Logout(c *gin.Context) {
 	c.Status(http.StatusNoContent)
 }
 
-// TODO(Athar): Return the currently authenticated user's safe DTO (never expose password_hash).
-func Me(c *gin.Context) {
-	respondNotImplemented(c, "Athar")
+type meDTO struct {
+	ID        uint64    `json:"id"`
+	Username  string    `json:"username"`
+	Email     string    `json:"email"`
+	Role      string    `json:"role"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+// Me returns the currently authenticated user's safe DTO (never exposing password_hash).
+func (h *AuthHandler) Me(c *gin.Context) {
+	if h.users == nil {
+		respondError(c, http.StatusServiceUnavailable, "service_unavailable", "User repository is not configured")
+		return
+	}
+
+	userID, ok := requireSessionUserID(c)
+	if !ok {
+		return
+	}
+
+	user, err := h.users.GetByID(c.Request.Context(), userID)
+	if err != nil {
+		if errors.Is(err, repository.ErrNotFound) {
+			respondError(c, http.StatusNotFound, "not_found", "User not found")
+			return
+		}
+		respondError(c, http.StatusInternalServerError, "internal_error", "Failed to load user profile")
+		return
+	}
+
+	c.JSON(http.StatusOK, meDTO{
+		ID:        user.ID,
+		Username:  user.Username,
+		Email:     user.Email,
+		Role:      user.Role,
+		CreatedAt: user.CreatedAt,
+	})
 }

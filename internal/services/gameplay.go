@@ -448,6 +448,30 @@ func (s *GameplayService) GetLeaderboard(ctx context.Context, mode string) ([]re
 	return rows, nil
 }
 
+// GetSubmissionByID fetches a submission by primary key.
+func (s *GameplayService) GetSubmissionByID(ctx context.Context, id uint64) (*models.Submission, error) {
+	if s.repos.Submissions == nil {
+		return nil, errors.New("submission repository is not configured")
+	}
+	return s.repos.Submissions.GetByID(ctx, id)
+}
+
+// ListQuizzes fetches all code quizzes.
+func (s *GameplayService) ListQuizzes(ctx context.Context) ([]models.CodeQuiz, error) {
+	if s.repos.Quizzes == nil {
+		return nil, errors.New("quiz repository is not configured")
+	}
+	return s.repos.Quizzes.List(ctx)
+}
+
+// ListBugQuestions fetches all bug bounty questions.
+func (s *GameplayService) ListBugQuestions(ctx context.Context) ([]models.BugQuestion, error) {
+	if s.repos.BugQuestions == nil {
+		return nil, errors.New("bug question repository is not configured")
+	}
+	return s.repos.BugQuestions.List(ctx)
+}
+
 func (s *GameplayService) ensureSession(ctx context.Context, userID uint64, mode string, provided *uint64) (uint64, error) {
 	if provided != nil && *provided > 0 {
 		existing, err := s.repos.GameSessions.GetByID(ctx, *provided)

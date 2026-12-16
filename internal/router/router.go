@@ -144,13 +144,13 @@ func New(deps Deps) *gin.Engine {
 	userAPI := r.Group("/api", middleware.RequireAuth(deps.SessionManager))
 	{
 		userAPI.POST("/auth/logout", authHandler.Logout)
-		userAPI.GET("/me", handlers.Me)
+		userAPI.GET("/me", authHandler.Me)
 		userAPI.GET("/challenges/daily", gameplayHandler.GetDailyChallenge)
 		userAPI.POST("/submissions", gameplayHandler.CreateSubmission)
-		userAPI.GET("/submissions/:id", handlers.GetSubmissionByID)
-		userAPI.GET("/quizzes", handlers.ListQuizzes)
+		userAPI.GET("/submissions/:id", gameplayHandler.GetSubmissionByID)
+		userAPI.GET("/quizzes", gameplayHandler.ListQuizzes)
 		userAPI.POST("/quizzes/:id/answers", gameplayHandler.SubmitQuizAnswer)
-		userAPI.GET("/bug-questions", handlers.ListBugQuestions)
+		userAPI.GET("/bug-questions", gameplayHandler.ListBugQuestions)
 		userAPI.POST("/bug-questions/:id/attempts", gameplayHandler.SubmitBugAttempt)
 		userAPI.GET("/leaderboard", gameplayHandler.GetLeaderboard)
 	}
@@ -182,7 +182,7 @@ func New(deps Deps) *gin.Engine {
 		adminAPI.DELETE("/bug-questions/:id", adminHandler.DeleteBugQuestion)
 
 		adminAPI.GET("/users", adminHandler.ListUsers)
-		adminAPI.PATCH("/users/:id/role", handlers.AdminUpdateUserRole)
+		adminAPI.PATCH("/users/:id/role", adminHandler.UpdateUserRole)
 	}
 
 	return r

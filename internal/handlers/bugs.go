@@ -20,9 +20,38 @@ type submitBugAttemptRequest struct {
 	SessionID  *uint64 `json:"session_id,omitempty"`
 }
 
-// TODO(Athar): List bug bounty questions using a DTO that omits bug_line_number, fixed_line, and explanation.
-func ListBugQuestions(c *gin.Context) {
-	respondNotImplemented(c, "Athar")
+type bugQuestionDTO struct {
+	ID             uint64 `json:"id"`
+	Title          string `json:"title"`
+	Language       string `json:"language"`
+	BuggyCode      string `json:"buggy_code"`
+	ExpectedOutput string `json:"expected_output"`
+}
+
+// ListBugQuestions lists bug bounty questions using a DTO that omits bug_line_number, fixed_line, and explanation.
+func (h *GameplayHandler) ListBugQuestions(c *gin.Context) {
+	if h.gameplay == nil {
+		respondError(c, http.StatusServiceUnavailable, "service_unavailable", "Gameplay service is not configured")
+		return
+	}
+
+	questions, err := h.gameplay.ListBugQuestions(c.Request.Context())
+	if err != nil {
+		respondError(c, http.StatusInternalServerError, "internal_error", "Failed to list bug questions")
+		return
+	}
+
+	out := make([]bugQuestionDTO, 0, len(questions))
+	for _, q := range questions {
+		out = append(out, bugQuestionDTO{
+			ID:             q.ID,
+			Title:          q.Title,
+			Language:       q.Language,
+			BuggyCode:      q.BuggyCode,
+			ExpectedOutput: q.ExpectedOutput,
+		})
+	}
+	c.JSON(http.StatusOK, out)
 }
 
 // SubmitBugAttempt evaluates targeted line number and elapsed time, records score, and returns reveal/explanation.

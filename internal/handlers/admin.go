@@ -519,7 +519,47 @@ func (h *AdminHandler) ListUsers(c *gin.Context) {
 	c.JSON(http.StatusOK, users)
 }
 
-// AdminUpdateUserRole remains owned by Athar; left untouched for now.
-func AdminUpdateUserRole(c *gin.Context) {
-	respondNotImplemented(c, "Athar")
+type updateUserRoleRequest struct {
+	Role string `json:"role"`
+}
+
+// UpdateUserRole updates a user's role ('user' or 'admin') and returns the updated user DTO.
+func (h *AdminHandler) UpdateUserRole(c *gin.Context) {
+	id, ok := parseUintParam(c, "id")
+	if !ok {
+		return
+	}
+
+	var req updateUserRoleRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		respondError(c, http.StatusBadRequest, "bad_request", "Invalid JSON request body")
+		return
+	}
+
+	role := strings.TrimSpace(strings.ToLower(req.Role))
+	if role != "user" && role != "admin" {
+		respondError(c, http.StatusBadRequest, "validation_error", "role must be 'user' or 'admin'")
+		return
+	}
+
+	if err := h.users.UpdateRole(c.Request.Context(), id, role); err != nil {
+		if errors.Is(err, repository.ErrNotFound) {
+			respondError(c, http.StatusNotFound, "not_found", "User not found")
+			return
+		}
+		respondError(c, http.StatusInternalServerError, "internal_error", "Failed to update user role")
+		return
+	}
+
+	user, err := h.users.GetByID(c.Request.Context(), id)
+	if err != nil {
+		if errors.Is(err, repository.ErrNotFound) {
+			respondError(c, http.StatusNotFound, "not_found", "User not found")
+			return
+		}
+		respondError(c, http.StatusInternalServerError, "internal_error", "Failed to load updated user")
+		return
+	}
+
+	c.JSON(http.StatusOK, toAuthUserDTO(user))
 }
