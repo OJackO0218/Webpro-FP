@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CodeRush — Complete the Code</title>
+  <title>CodeRush — Login</title>
   <link rel="stylesheet" href="/css/main.css">
   <script src="/js/api.js" defer></script>
-  <script src="/js/quiz.js" defer></script>
+  <script src="/js/auth.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -26,14 +26,21 @@
   </header>
 
   <main class="container">
-    <h1>Mode B: Complete the Code</h1>
+    <h1>Login</h1>
 
-    <section class="placeholder-box">
-      <span class="todo-badge">TODO(Hussein)</span>
-      <h2>Code Quiz Placeholder</h2>
-      <p>Load quizzes from <code>GET /api/quizzes</code>, display the code template containing <code>___</code>, let the user fill in the missing expression, and submit to <code>POST /api/quizzes/:id/answers</code>.</p>
-      <p id="quiz-status" class="status-message"></p>
-    </section>
+    <form id="login-form">
+      <div>
+        <label for="login-email">Email</label>
+        <input id="login-email" type="email" required>
+      </div>
+      <div>
+        <label for="login-password">Password</label>
+        <input id="login-password" type="password" required>
+      </div>
+      <button type="submit">Login</button>
+    </form>
+
+    <p id="auth-status" class="status-message"></p>
   </main>
 </body>
 </html>
