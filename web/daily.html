@@ -28,12 +28,29 @@
   <main class="container">
     <h1>Mode A: Daily Coding Challenge</h1>
 
-    <section class="placeholder-box">
-      <span class="todo-badge">TODO(Hussein)</span>
-      <h2>Daily Challenge Editor Placeholder</h2>
-      <p>Show today's problem statement from <code>GET /api/challenges/daily</code>, language selector (C, C++, Python), code editor, public test cases, and submission output from <code>POST /api/submissions</code>.</p>
-      <p id="daily-status" class="status-message"></p>
-    </section>
+    <p id="daily-status" class="status-message"></p>
+    <h2 id="daily-title"></h2>
+    <p id="daily-meta"></p>
+    <p id="daily-description"></p>
+    <div id="daily-samples"></div>
+
+    <form id="daily-form">
+      <div>
+        <label for="daily-language">Language</label>
+        <select id="daily-language">
+          <option value="python">Python</option>
+          <option value="c">C</option>
+          <option value="cpp">C++</option>
+        </select>
+      </div>
+      <div>
+        <label for="daily-code">Source Code</label>
+        <textarea id="daily-code" rows="12" required></textarea>
+      </div>
+      <button type="submit">Submit</button>
+    </form>
+
+    <pre id="daily-output"></pre>
   </main>
 </body>
 </html>
