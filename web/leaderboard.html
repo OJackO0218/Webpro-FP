@@ -28,12 +28,28 @@
   <main class="container">
     <h1>Leaderboard</h1>
 
-    <section class="placeholder-box">
-      <span class="todo-badge">TODO(Hussein)</span>
-      <h2>Leaderboard Table Placeholder</h2>
-      <p>Fetch rankings from <code>GET /api/leaderboard</code> with mode filters (All, Daily, Quiz, Bug Bounty) and render safely using <code>textContent</code>.</p>
-      <p id="leaderboard-status" class="status-message"></p>
-    </section>
+    <div>
+      <label for="leaderboard-mode">Mode</label>
+      <select id="leaderboard-mode">
+        <option value="">All</option>
+        <option value="daily">Daily</option>
+        <option value="quiz">Quiz</option>
+        <option value="bug">Bug Bounty</option>
+      </select>
+    </div>
+
+    <p id="leaderboard-status" class="status-message"></p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Username</th>
+          <th>Total Points</th>
+        </tr>
+      </thead>
+      <tbody id="leaderboard-body"></tbody>
+    </table>
   </main>
 </body>
 </html>
