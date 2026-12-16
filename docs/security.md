@@ -6,9 +6,9 @@ Update this checklist as each security control is implemented and verified.
 
 | Security Measure | Owner | Where Implemented | How Tested | Status |
 | --- | --- | --- | --- | --- |
-| Password hashing (bcrypt, cost >= 12) | Nella | `internal/handlers/auth.go` (TODO) | Unit test verifying hash format & wrong-password rejection | Planned |
-| Prepared statements (`?` placeholders via `sqlx`, zero SQL string concatenation) | Hussein | `internal/repository/*.go` (TODO) | Code review + SQL injection payload tests | Planned |
-| Cookie sessions (`alexedwards/scs` with `HttpOnly`, `SameSite=Lax`, `Secure` in prod, token renewal on login) | Nella / Athar | `cmd/server/main.go`, `internal/middleware/auth.go` | Integration test checking cookie flags and logout invalidation | Planned |
+| Password hashing (bcrypt, cost >= 12) | Nella | `internal/handlers/auth.go` | `TestAuthSessionLifecycle` & `TestAuthErrorCases` | Implemented |
+| Prepared statements (`?` placeholders via `sqlx`, zero SQL string concatenation) | Hussein | `internal/repository/*.go` (`user_repo.go` done) | Code review + SQL injection payload tests | In Progress |
+| Cookie sessions (`alexedwards/scs` with `HttpOnly`, `SameSite=Lax`, `Secure` in prod, token renewal on login) | Nella / Athar | `cmd/server/main.go`, `internal/handlers/auth.go`, `internal/middleware/auth.go` | `TestAuthSessionLifecycle` (register, cookie auth, logout invalidation, login) | Implemented |
 | RBAC & resource ownership checks (`RequireRole("admin")`, submission ownership) | Athar | `internal/middleware/role.go`, `internal/handlers/submissions.go` | HTTP tests: regular user gets `403` on `/api/admin/*` and other users' submissions | Planned |
 | Input validation (language allow-list, payload size limits, field bounds) | Nella | `internal/validation/validation.go` | Unit tests for oversized code, invalid languages, malformed inputs | Planned |
 | Rate limiting (global + stricter limits on `/api/auth/*` and `/api/submissions`) | Nella | `internal/middleware/ratelimit.go` | Burst test expecting `429 Too Many Requests` | Planned |

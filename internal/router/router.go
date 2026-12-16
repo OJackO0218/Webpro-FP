@@ -11,12 +11,59 @@ import (
 
 	"github.com/OJackO0218/Webpro-FP/internal/handlers"
 	"github.com/OJackO0218/Webpro-FP/internal/middleware"
+	"github.com/OJackO0218/Webpro-FP/internal/repository"
 	"github.com/alexedwards/scs/v2"
 	"github.com/gin-gonic/gin"
+	"github.com/jmoiron/sqlx"
 )
 
+// Deps holds shared dependencies injected into the router and handlers.
+// When DB is non-nil, any nil repository field is initialized with its MySQL implementation.
+type Deps struct {
+	DB             *sqlx.DB
+	SessionManager *scs.SessionManager
+	Users          repository.UserRepository
+	Challenges     repository.ChallengeRepository
+	TestCases      repository.TestCaseRepository
+	Quizzes        repository.CodeQuizRepository
+	BugQuestions   repository.BugQuestionRepository
+	GameSessions   repository.GameSessionRepository
+	Submissions    repository.SubmissionRepository
+	Scores         repository.ScoreRepository
+	WebDir         string
+}
+
 // New builds and configures the Gin router with global middleware, static assets, and API routes.
-func New(sm *scs.SessionManager, webDir string) *gin.Engine {
+func New(deps Deps) *gin.Engine {
+	if deps.DB != nil {
+		if deps.Users == nil {
+			deps.Users = repository.NewUserRepository(deps.DB)
+		}
+		if deps.Challenges == nil {
+			deps.Challenges = repository.NewChallengeRepository(deps.DB)
+		}
+		if deps.TestCases == nil {
+			deps.TestCases = repository.NewTestCaseRepository(deps.DB)
+		}
+		if deps.Quizzes == nil {
+			deps.Quizzes = repository.NewCodeQuizRepository(deps.DB)
+		}
+		if deps.BugQuestions == nil {
+			deps.BugQuestions = repository.NewBugQuestionRepository(deps.DB)
+		}
+		if deps.GameSessions == nil {
+			deps.GameSessions = repository.NewGameSessionRepository(deps.DB)
+		}
+		if deps.Submissions == nil {
+			deps.Submissions = repository.NewSubmissionRepository(deps.DB)
+		}
+		if deps.Scores == nil {
+			deps.Scores = repository.NewScoreRepository(deps.DB)
+		}
+	}
+
+	authHandler := handlers.NewAuthHandler(deps.Users, deps.SessionManager)
+
 	r := gin.New()
 
 	// Global middleware (order matters: recovery -> logging -> security headers -> rate limit -> CSRF).
@@ -29,6 +76,7 @@ func New(sm *scs.SessionManager, webDir string) *gin.Engine {
 	)
 
 	// Static frontend assets and HTML pages served from /web.
+	webDir := deps.WebDir
 	if webDir == "" {
 		webDir = "web"
 	}
@@ -59,13 +107,13 @@ func New(sm *scs.SessionManager, webDir string) *gin.Engine {
 
 	// Public endpoints
 	r.GET("/healthz", handlers.Healthz)
-	r.POST("/api/auth/register", handlers.Register)
-	r.POST("/api/auth/login", handlers.Login)
+	r.POST("/api/auth/register", authHandler.Register)
+	r.POST("/api/auth/login", authHandler.Login)
 
 	// Authenticated user endpoints
-	userAPI := r.Group("/api", middleware.RequireAuth(sm))
+	userAPI := r.Group("/api", middleware.RequireAuth(deps.SessionManager))
 	{
-		userAPI.POST("/auth/logout", handlers.Logout)
+		userAPI.POST("/auth/logout", authHandler.Logout)
 		userAPI.GET("/me", handlers.Me)
 		userAPI.GET("/challenges/daily", handlers.GetDailyChallenge)
 		userAPI.POST("/submissions", handlers.CreateSubmission)
@@ -78,7 +126,7 @@ func New(sm *scs.SessionManager, webDir string) *gin.Engine {
 	}
 
 	// Admin endpoints (require authentication + admin role)
-	adminAPI := r.Group("/api/admin", middleware.RequireAuth(sm), middleware.RequireRole("admin"))
+	adminAPI := r.Group("/api/admin", middleware.RequireAuth(deps.SessionManager), middleware.RequireRole("admin"))
 	{
 		adminAPI.GET("/challenges", handlers.AdminListChallenges)
 		adminAPI.POST("/challenges", handlers.AdminCreateChallenge)
