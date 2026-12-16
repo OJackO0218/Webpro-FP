@@ -20,6 +20,7 @@ import (
 	"github.com/OJackO0218/Webpro-FP/internal/config"
 	"github.com/OJackO0218/Webpro-FP/internal/db"
 	"github.com/OJackO0218/Webpro-FP/internal/router"
+	"github.com/OJackO0218/Webpro-FP/internal/services"
 	"github.com/alexedwards/scs/v2"
 	"github.com/gin-gonic/gin"
 	"github.com/jmoiron/sqlx"
@@ -61,9 +62,16 @@ func main() {
 	sessionManager.Cookie.SameSite = http.SameSiteLaxMode
 	sessionManager.Cookie.Secure = cfg.AppEnv == "production"
 
+	judge0Client := services.NewJudge0Client(services.Judge0Config{
+		BaseURL: cfg.Judge0BaseURL,
+		Token:   cfg.Judge0Token,
+		Timeout: 15 * time.Second,
+	})
+
 	engine := router.New(router.Deps{
 		DB:             conn,
 		SessionManager: sessionManager,
+		CodeRunner:     judge0Client,
 		WebDir:         "web",
 	})
 

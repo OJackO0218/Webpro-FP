@@ -12,6 +12,7 @@ import (
 	"github.com/OJackO0218/Webpro-FP/internal/handlers"
 	"github.com/OJackO0218/Webpro-FP/internal/middleware"
 	"github.com/OJackO0218/Webpro-FP/internal/repository"
+	"github.com/OJackO0218/Webpro-FP/internal/services"
 	"github.com/alexedwards/scs/v2"
 	"github.com/gin-gonic/gin"
 	"github.com/jmoiron/sqlx"
@@ -22,6 +23,7 @@ import (
 type Deps struct {
 	DB             *sqlx.DB
 	SessionManager *scs.SessionManager
+	CodeRunner     services.CodeRunner
 	Users          repository.UserRepository
 	Challenges     repository.ChallengeRepository
 	TestCases      repository.TestCaseRepository
@@ -63,6 +65,34 @@ func New(deps Deps) *gin.Engine {
 	}
 
 	authHandler := handlers.NewAuthHandler(deps.Users, deps.SessionManager)
+	adminHandler := handlers.NewAdminHandler(
+		deps.Challenges,
+		deps.TestCases,
+		deps.Quizzes,
+		deps.BugQuestions,
+		deps.Users,
+		deps.SessionManager,
+	)
+
+	var gameplayHandler *handlers.GameplayHandler
+	if deps.Challenges != nil || deps.Quizzes != nil || deps.BugQuestions != nil || deps.Scores != nil {
+		gameplayService := services.NewGameplayService(
+			deps.CodeRunner,
+			services.NewScoringService(),
+			services.GameplayRepos{
+				Challenges:   deps.Challenges,
+				TestCases:    deps.TestCases,
+				Quizzes:      deps.Quizzes,
+				BugQuestions: deps.BugQuestions,
+				GameSessions: deps.GameSessions,
+				Submissions:  deps.Submissions,
+				Scores:       deps.Scores,
+			},
+		)
+		gameplayHandler = handlers.NewGameplayHandler(gameplayService)
+	} else {
+		gameplayHandler = handlers.NewGameplayHandler(nil)
+	}
 
 	r := gin.New()
 
@@ -115,43 +145,43 @@ func New(deps Deps) *gin.Engine {
 	{
 		userAPI.POST("/auth/logout", authHandler.Logout)
 		userAPI.GET("/me", handlers.Me)
-		userAPI.GET("/challenges/daily", handlers.GetDailyChallenge)
-		userAPI.POST("/submissions", handlers.CreateSubmission)
+		userAPI.GET("/challenges/daily", gameplayHandler.GetDailyChallenge)
+		userAPI.POST("/submissions", gameplayHandler.CreateSubmission)
 		userAPI.GET("/submissions/:id", handlers.GetSubmissionByID)
 		userAPI.GET("/quizzes", handlers.ListQuizzes)
-		userAPI.POST("/quizzes/:id/answers", handlers.SubmitQuizAnswer)
+		userAPI.POST("/quizzes/:id/answers", gameplayHandler.SubmitQuizAnswer)
 		userAPI.GET("/bug-questions", handlers.ListBugQuestions)
-		userAPI.POST("/bug-questions/:id/attempts", handlers.SubmitBugAttempt)
-		userAPI.GET("/leaderboard", handlers.GetLeaderboard)
+		userAPI.POST("/bug-questions/:id/attempts", gameplayHandler.SubmitBugAttempt)
+		userAPI.GET("/leaderboard", gameplayHandler.GetLeaderboard)
 	}
 
 	// Admin endpoints (require authentication + admin role)
 	adminAPI := r.Group("/api/admin", middleware.RequireAuth(deps.SessionManager), middleware.RequireRole("admin"))
 	{
-		adminAPI.GET("/challenges", handlers.AdminListChallenges)
-		adminAPI.POST("/challenges", handlers.AdminCreateChallenge)
-		adminAPI.GET("/challenges/:id", handlers.AdminGetChallenge)
-		adminAPI.PUT("/challenges/:id", handlers.AdminUpdateChallenge)
-		adminAPI.DELETE("/challenges/:id", handlers.AdminDeleteChallenge)
+		adminAPI.GET("/challenges", adminHandler.ListChallenges)
+		adminAPI.POST("/challenges", adminHandler.CreateChallenge)
+		adminAPI.GET("/challenges/:id", adminHandler.GetChallenge)
+		adminAPI.PUT("/challenges/:id", adminHandler.UpdateChallenge)
+		adminAPI.DELETE("/challenges/:id", adminHandler.DeleteChallenge)
 
-		adminAPI.GET("/challenges/:id/test-cases", handlers.AdminListTestCases)
-		adminAPI.POST("/challenges/:id/test-cases", handlers.AdminCreateTestCase)
-		adminAPI.PUT("/challenges/:id/test-cases/:testCaseId", handlers.AdminUpdateTestCase)
-		adminAPI.DELETE("/challenges/:id/test-cases/:testCaseId", handlers.AdminDeleteTestCase)
+		adminAPI.GET("/challenges/:id/test-cases", adminHandler.ListTestCases)
+		adminAPI.POST("/challenges/:id/test-cases", adminHandler.CreateTestCase)
+		adminAPI.PUT("/challenges/:id/test-cases/:testCaseId", adminHandler.UpdateTestCase)
+		adminAPI.DELETE("/challenges/:id/test-cases/:testCaseId", adminHandler.DeleteTestCase)
 
-		adminAPI.GET("/quizzes", handlers.AdminListQuizzes)
-		adminAPI.POST("/quizzes", handlers.AdminCreateQuiz)
-		adminAPI.GET("/quizzes/:id", handlers.AdminGetQuiz)
-		adminAPI.PUT("/quizzes/:id", handlers.AdminUpdateQuiz)
-		adminAPI.DELETE("/quizzes/:id", handlers.AdminDeleteQuiz)
+		adminAPI.GET("/quizzes", adminHandler.ListQuizzes)
+		adminAPI.POST("/quizzes", adminHandler.CreateQuiz)
+		adminAPI.GET("/quizzes/:id", adminHandler.GetQuiz)
+		adminAPI.PUT("/quizzes/:id", adminHandler.UpdateQuiz)
+		adminAPI.DELETE("/quizzes/:id", adminHandler.DeleteQuiz)
 
-		adminAPI.GET("/bug-questions", handlers.AdminListBugQuestions)
-		adminAPI.POST("/bug-questions", handlers.AdminCreateBugQuestion)
-		adminAPI.GET("/bug-questions/:id", handlers.AdminGetBugQuestion)
-		adminAPI.PUT("/bug-questions/:id", handlers.AdminUpdateBugQuestion)
-		adminAPI.DELETE("/bug-questions/:id", handlers.AdminDeleteBugQuestion)
+		adminAPI.GET("/bug-questions", adminHandler.ListBugQuestions)
+		adminAPI.POST("/bug-questions", adminHandler.CreateBugQuestion)
+		adminAPI.GET("/bug-questions/:id", adminHandler.GetBugQuestion)
+		adminAPI.PUT("/bug-questions/:id", adminHandler.UpdateBugQuestion)
+		adminAPI.DELETE("/bug-questions/:id", adminHandler.DeleteBugQuestion)
 
-		adminAPI.GET("/users", handlers.AdminListUsers)
+		adminAPI.GET("/users", adminHandler.ListUsers)
 		adminAPI.PATCH("/users/:id/role", handlers.AdminUpdateUserRole)
 	}
 
