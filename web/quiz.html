@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CodeRush — Login</title>
+  <title>CodeRush — Complete the Code</title>
   <link rel="stylesheet" href="/css/main.css">
   <script src="/js/api.js" defer></script>
-  <script src="/js/auth.js" defer></script>
+  <script src="/js/quiz.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -26,21 +26,23 @@
   </header>
 
   <main class="container">
-    <h1>Login</h1>
+    <h1>Mode B: Complete the Code</h1>
 
-    <form id="login-form">
+    <p id="quiz-status" class="status-message"></p>
+    <h2 id="quiz-title"></h2>
+    <p id="quiz-meta"></p>
+    <pre id="quiz-template"></pre>
+
+    <form id="quiz-form">
       <div>
-        <label for="login-email">Email</label>
-        <input id="login-email" type="email" required>
+        <label for="quiz-answer">Missing Expression (<code>___</code>)</label>
+        <input id="quiz-answer" type="text" required>
       </div>
-      <div>
-        <label for="login-password">Password</label>
-        <input id="login-password" type="password" required>
-      </div>
-      <button type="submit">Login</button>
+      <button type="submit">Submit Answer</button>
+      <button id="quiz-next" type="button" hidden>Next</button>
     </form>
 
-    <p id="auth-status" class="status-message"></p>
+    <p id="quiz-feedback"></p>
   </main>
 </body>
 </html>
