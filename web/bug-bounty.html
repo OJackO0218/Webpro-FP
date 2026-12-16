@@ -28,12 +28,14 @@
   <main class="container">
     <h1>Mode C: Bug Bounty</h1>
 
-    <section class="placeholder-box">
-      <span class="todo-badge">TODO(Hussein &amp; Athar)</span>
-      <h2>Bug Bounty Shooting Gallery Placeholder</h2>
-      <p>Load questions from <code>GET /api/bug-questions</code>, render clickable numbered lines of buggy code with a live timer, and submit shots to <code>POST /api/bug-questions/:id/attempts</code>.</p>
-      <p id="bug-status" class="status-message"></p>
-    </section>
+    <p id="bug-status" class="status-message"></p>
+    <h2 id="bug-title"></h2>
+    <p id="bug-meta"></p>
+    <p id="bug-timer"></p>
+
+    <div id="bug-lines"></div>
+    <p id="bug-feedback"></p>
+    <button id="bug-next" type="button" hidden>Next</button>
   </main>
 </body>
 </html>
