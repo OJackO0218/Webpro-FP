@@ -4,12 +4,28 @@
 // Expected: Log method, path, status, latency, and client IP without leaking secrets or passwords.
 package middleware
 
-import "github.com/gin-gonic/gin"
+import (
+	"log/slog"
+	"time"
 
-// RequestLogger logs basic request metadata after each handler completes.
-// TODO(Nella): Emit structured request logs (method, path, status, duration) while redacting sensitive headers/bodies.
+	"github.com/gin-gonic/gin"
+)
+
+// RequestLogger logs structured request metadata after each handler completes.
+// Sensitive headers (Cookie, Authorization, X-CSRF-Token) and request bodies are never logged.
 func RequestLogger() gin.HandlerFunc {
 	return func(c *gin.Context) {
+		start := time.Now()
+		path := c.Request.URL.Path
+
 		c.Next()
+
+		slog.Info("http_request",
+			"method", c.Request.Method,
+			"path", path,
+			"status", c.Writer.Status(),
+			"duration_ms", time.Since(start).Milliseconds(),
+			"client_ip", c.ClientIP(),
+		)
 	}
 }
