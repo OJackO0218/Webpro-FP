@@ -28,12 +28,19 @@
   <main class="container">
     <h1>Login</h1>
 
-    <section class="placeholder-box">
-      <span class="todo-badge">TODO(Hussein)</span>
-      <h2>Login Form Placeholder</h2>
-      <p>Add username/email and password form wired in <code>web/js/auth.js</code> to <code>POST /api/auth/login</code>.</p>
-      <p id="auth-status" class="status-message"></p>
-    </section>
+    <form id="login-form">
+      <div>
+        <label for="login-email">Email</label>
+        <input id="login-email" type="email" required>
+      </div>
+      <div>
+        <label for="login-password">Password</label>
+        <input id="login-password" type="password" required>
+      </div>
+      <button type="submit">Login</button>
+    </form>
+
+    <p id="auth-status" class="status-message"></p>
   </main>
 </body>
 </html>
