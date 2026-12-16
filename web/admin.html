@@ -28,12 +28,87 @@
   <main class="container">
     <h1>Admin Management</h1>
 
-    <section class="placeholder-box">
-      <span class="todo-badge">TODO(Hussein)</span>
-      <h2>Admin CRUD Panel Placeholder</h2>
-      <p>Manage daily challenges, test cases, code quizzes, bug bounty questions, and user roles via <code>/api/admin/*</code> (requires admin role).</p>
-      <p id="admin-status" class="status-message"></p>
-    </section>
+    <div>
+      <label for="admin-section">Resource</label>
+      <select id="admin-section">
+        <option value="challenges">Challenges</option>
+        <option value="test-cases">Test Cases</option>
+        <option value="quizzes">Quizzes</option>
+        <option value="bug-questions">Bug Questions</option>
+        <option value="users">Users</option>
+      </select>
+    </div>
+
+    <p id="admin-status" class="status-message"></p>
+    <div id="admin-list"></div>
+
+    <h2>Challenge Form</h2>
+    <form id="admin-challenge-form">
+      <input id="ch-id" type="hidden">
+      <div><label for="ch-title">Title</label><input id="ch-title" type="text" required></div>
+      <div>
+        <label for="ch-difficulty">Difficulty</label>
+        <select id="ch-difficulty">
+          <option value="easy">easy</option>
+          <option value="medium">medium</option>
+          <option value="hard">hard</option>
+        </select>
+      </div>
+      <div><label for="ch-date">Publish Date</label><input id="ch-date" type="date" required></div>
+      <div><label for="ch-desc">Description</label><textarea id="ch-desc" rows="3" required></textarea></div>
+      <div><label for="ch-starter">Starter Code</label><textarea id="ch-starter" rows="5" required></textarea></div>
+      <button type="submit">Save Challenge</button>
+    </form>
+
+    <h2>Test Case Form</h2>
+    <form id="admin-testcase-form">
+      <input id="tc-id" type="hidden">
+      <div><label for="tc-challenge-id">Challenge ID</label><input id="tc-challenge-id" type="number" min="1" required></div>
+      <div><label for="tc-input">Input</label><textarea id="tc-input" rows="2"></textarea></div>
+      <div><label for="tc-output">Expected Output</label><textarea id="tc-output" rows="2" required></textarea></div>
+      <div><label><input id="tc-hidden" type="checkbox"> Hidden</label></div>
+      <div><label for="tc-points">Points Weight</label><input id="tc-points" type="number" min="1" value="10" required></div>
+      <button type="submit">Save Test Case</button>
+    </form>
+
+    <h2>Quiz Form</h2>
+    <form id="admin-quiz-form">
+      <input id="qz-id" type="hidden">
+      <div><label for="qz-title">Title</label><input id="qz-title" type="text" required></div>
+      <div>
+        <label for="qz-lang">Language</label>
+        <select id="qz-lang">
+          <option value="python">python</option>
+          <option value="c">c</option>
+          <option value="cpp">cpp</option>
+        </select>
+      </div>
+      <div><label for="qz-template">Code Template</label><textarea id="qz-template" rows="4" required></textarea></div>
+      <div><label for="qz-output">Expected Output</label><input id="qz-output" type="text" required></div>
+      <div><label for="qz-answer">Correct Answer</label><input id="qz-answer" type="text" required></div>
+      <div><label for="qz-explanation">Explanation</label><input id="qz-explanation" type="text" required></div>
+      <button type="submit">Save Quiz</button>
+    </form>
+
+    <h2>Bug Question Form</h2>
+    <form id="admin-bug-form">
+      <input id="bg-id" type="hidden">
+      <div><label for="bg-title">Title</label><input id="bg-title" type="text" required></div>
+      <div>
+        <label for="bg-lang">Language</label>
+        <select id="bg-lang">
+          <option value="python">python</option>
+          <option value="c">c</option>
+          <option value="cpp">cpp</option>
+        </select>
+      </div>
+      <div><label for="bg-code">Buggy Code</label><textarea id="bg-code" rows="6" required></textarea></div>
+      <div><label for="bg-line">Bug Line Number</label><input id="bg-line" type="number" min="1" value="1" required></div>
+      <div><label for="bg-fix">Fixed Line</label><input id="bg-fix" type="text" required></div>
+      <div><label for="bg-output">Expected Output</label><input id="bg-output" type="text"></div>
+      <div><label for="bg-explanation">Explanation</label><input id="bg-explanation" type="text" required></div>
+      <button type="submit">Save Bug Question</button>
+    </form>
   </main>
 </body>
 </html>
