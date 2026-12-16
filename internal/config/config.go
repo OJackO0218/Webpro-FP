@@ -7,12 +7,16 @@
 package config
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"strconv"
+	"strings"
 
 	"github.com/joho/godotenv"
 )
+
+const minSessionSecretLen = 32
 
 type Config struct {
 	AppPort       string
@@ -29,7 +33,6 @@ type Config struct {
 }
 
 // Load reads .env (if present) and populates Config from environment variables.
-// TODO(Nella): Enforce strict validation in production (reject empty/placeholder secrets).
 func Load() (*Config, error) {
 	// Ignore missing .env file so container/CI environments can pass env vars directly.
 	_ = godotenv.Load()
@@ -53,7 +56,25 @@ func Load() (*Config, error) {
 		Judge0Token:   getEnv("JUDGE0_TOKEN", ""),
 	}
 
+	if err := cfg.Validate(); err != nil {
+		return nil, err
+	}
+
 	return cfg, nil
+}
+
+// Validate enforces stricter configuration checks in production environments.
+func (c *Config) Validate() error {
+	if c.AppEnv != "production" {
+		return nil
+	}
+	if len(c.SessionSecret) < minSessionSecretLen || strings.Contains(strings.ToLower(c.SessionSecret), "change_me") {
+		return errors.New("production requires SESSION_SECRET of at least 32 characters without placeholder values")
+	}
+	if !c.SkipDB && (c.DBPassword == "" || strings.Contains(strings.ToLower(c.DBPassword), "change_me")) {
+		return errors.New("production requires a non-placeholder DB_PASSWORD")
+	}
+	return nil
 }
 
 // DSN builds the MySQL data source name for go-sql-driver/mysql.
