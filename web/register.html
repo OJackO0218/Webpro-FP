@@ -28,12 +28,23 @@
   <main class="container">
     <h1>Create Account</h1>
 
-    <section class="placeholder-box">
-      <span class="todo-badge">TODO(Hussein)</span>
-      <h2>Registration Form Placeholder</h2>
-      <p>Add username, email, and password form wired in <code>web/js/auth.js</code> to <code>POST /api/auth/register</code>.</p>
-      <p id="auth-status" class="status-message"></p>
-    </section>
+    <form id="register-form">
+      <div>
+        <label for="register-username">Username</label>
+        <input id="register-username" type="text" required>
+      </div>
+      <div>
+        <label for="register-email">Email</label>
+        <input id="register-email" type="email" required>
+      </div>
+      <div>
+        <label for="register-password">Password</label>
+        <input id="register-password" type="password" minlength="8" required>
+      </div>
+      <button type="submit">Register</button>
+    </form>
+
+    <p id="auth-status" class="status-message"></p>
   </main>
 </body>
 </html>
