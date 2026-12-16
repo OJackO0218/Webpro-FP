@@ -115,6 +115,11 @@ func doJSON(h http.Handler, method, path string, body any, cookies []*http.Cooki
 	for _, ck := range cookies {
 		req.AddCookie(ck)
 	}
+	if method != http.MethodGet && method != http.MethodHead && method != http.MethodOptions {
+		const testCSRFToken = "test-csrf-token-value"
+		req.AddCookie(&http.Cookie{Name: "csrf_token", Value: testCSRFToken})
+		req.Header.Set("X-CSRF-Token", testCSRFToken)
+	}
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
 	return rec
