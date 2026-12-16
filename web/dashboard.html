@@ -28,12 +28,17 @@
   <main class="container">
     <h1>Dashboard</h1>
 
-    <section class="placeholder-box">
-      <span class="todo-badge">TODO(Hussein &amp; Athar)</span>
-      <h2>Player Dashboard Placeholder</h2>
-      <p>Display current user profile from <code>GET /api/me</code>, recent scores, and quick links to all three game modes.</p>
-      <p id="auth-status" class="status-message"></p>
-    </section>
+    <p id="user-profile"></p>
+    <button id="logout-btn" type="button">Logout</button>
+
+    <ul>
+      <li><a href="/daily.html">Daily Coding Challenge</a></li>
+      <li><a href="/quiz.html">Complete the Code</a></li>
+      <li><a href="/bug-bounty.html">Bug Bounty</a></li>
+      <li><a href="/leaderboard.html">Leaderboard</a></li>
+    </ul>
+
+    <p id="auth-status" class="status-message"></p>
   </main>
 </body>
 </html>
