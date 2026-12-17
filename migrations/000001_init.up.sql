@@ -122,13 +122,13 @@ CREATE TABLE IF NOT EXISTS submissions (
         ON DELETE SET NULL ON UPDATE CASCADE,
     CONSTRAINT fk_submissions_challenge_id
         FOREIGN KEY (challenge_id) REFERENCES challenges (id)
-        ON DELETE CASCADE ON UPDATE CASCADE,
+        ON DELETE RESTRICT ON UPDATE RESTRICT,
     CONSTRAINT fk_submissions_quiz_id
         FOREIGN KEY (quiz_id) REFERENCES code_quizzes (id)
-        ON DELETE CASCADE ON UPDATE CASCADE,
+        ON DELETE RESTRICT ON UPDATE RESTRICT,
     CONSTRAINT fk_submissions_bug_question_id
         FOREIGN KEY (bug_question_id) REFERENCES bug_questions (id)
-        ON DELETE CASCADE ON UPDATE CASCADE
+        ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS scores (
