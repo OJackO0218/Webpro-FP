@@ -110,7 +110,6 @@ func New(deps Deps) *gin.Engine {
 	if webDir == "" {
 		webDir = "web"
 	}
-	r.Static("/web", webDir)
 	r.Static("/css", filepath.Join(webDir, "css"))
 	r.Static("/js", filepath.Join(webDir, "js"))
 	r.GET("/", func(c *gin.Context) {
@@ -126,7 +125,6 @@ func New(deps Deps) *gin.Engine {
 		"quiz.html",
 		"bug-bounty.html",
 		"leaderboard.html",
-		"admin.html",
 	}
 	for _, page := range htmlPages {
 		pagePath := filepath.Join(webDir, page)
@@ -134,6 +132,15 @@ func New(deps Deps) *gin.Engine {
 			c.File(pagePath)
 		})
 	}
+
+	// Admin page is protected by both session authentication and admin RBAC.
+	r.GET("/admin.html",
+		middleware.RequireAuth(deps.SessionManager),
+		middleware.RequireRole("admin"),
+		func(c *gin.Context) {
+			c.File(filepath.Join(webDir, "admin.html"))
+		},
+	)
 
 	// Public endpoints
 	r.GET("/healthz", handlers.Healthz)

@@ -309,10 +309,14 @@ func TestRBACAndDTORedaction(t *testing.T) {
 	}
 	userCookies := regRec.Result().Cookies()
 
-	// 1. Regular user must get 403 on /api/admin/users.
+	// 1. Regular user must get 403 on /api/admin/users and /admin.html.
 	adminRec := doJSON(h, http.MethodGet, "/api/admin/users", nil, userCookies)
 	if adminRec.Code != http.StatusForbidden {
 		t.Fatalf("expected 403 for non-admin on /api/admin/users, got %d", adminRec.Code)
+	}
+	adminPageRec := doJSON(h, http.MethodGet, "/admin.html", nil, userCookies)
+	if adminPageRec.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 for non-admin on /admin.html, got %d", adminPageRec.Code)
 	}
 
 	// 2. Regular user (ID 1) must get 403 on another user's (ID 2) submission.
