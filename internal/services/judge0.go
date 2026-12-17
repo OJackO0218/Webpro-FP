@@ -73,12 +73,13 @@ type judge0SubmissionPayload struct {
 }
 
 type judge0SubmissionResponse struct {
-	Token  string `json:"token"`
-	Stdout string `json:"stdout"`
-	Stderr string `json:"stderr"`
-	Time   string `json:"time"`
-	Memory int    `json:"memory"`
-	Status *struct {
+	Token         string `json:"token"`
+	Stdout        string `json:"stdout"`
+	Stderr        string `json:"stderr"`
+	CompileOutput string `json:"compile_output"`
+	Time          string `json:"time"`
+	Memory        int    `json:"memory"`
+	Status        *struct {
 		ID          int    `json:"id"`
 		Description string `json:"description"`
 	} `json:"status"`
@@ -134,9 +135,13 @@ func toPayload(req RunCodeRequest) judge0SubmissionPayload {
 	}
 	if req.CPUTimeLimit > 0 {
 		p.CPUTimeLimit = req.CPUTimeLimit
+	} else {
+		p.CPUTimeLimit = defaultCPUTimeLimitSec
 	}
 	if req.MemoryLimitKB > 0 {
 		p.MemoryLimitKB = req.MemoryLimitKB
+	} else {
+		p.MemoryLimitKB = defaultMemoryLimitKB
 	}
 	return p
 }
@@ -148,12 +153,16 @@ func toResult(resp judge0SubmissionResponse) RunCodeResult {
 		statusID = resp.Status.ID
 		statusDesc = resp.Status.Description
 	}
+	stderr := b64Decode(resp.Stderr)
+	if stderr == "" && resp.CompileOutput != "" {
+		stderr = b64Decode(resp.CompileOutput)
+	}
 	return RunCodeResult{
 		Token:    resp.Token,
 		StatusID: statusID,
 		Status:   statusDesc,
 		Stdout:   b64Decode(resp.Stdout),
-		Stderr:   b64Decode(resp.Stderr),
+		Stderr:   stderr,
 		TimeSec:  resp.Time,
 		MemoryKB: resp.Memory,
 		ExitCode: resp.ExitCode,
@@ -240,6 +249,16 @@ func (c *Judge0Client) RunBatch(ctx context.Context, reqs []RunCodeRequest) ([]R
 	tokens := make([]string, len(created))
 	for i, item := range created {
 		tokens[i] = item.Token
+	}
+
+	if _, hasDeadline := ctx.Deadline(); !hasDeadline {
+		pollTimeout := c.httpClient.Timeout
+		if pollTimeout < 30*time.Second {
+			pollTimeout = 30 * time.Second
+		}
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, pollTimeout)
+		defer cancel()
 	}
 
 	ticker := time.NewTicker(300 * time.Millisecond)

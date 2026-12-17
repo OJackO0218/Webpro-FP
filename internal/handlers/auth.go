@@ -8,7 +8,6 @@ package handlers
 
 import (
 	"errors"
-	"fmt"
 	"net/http"
 	"net/mail"
 	"regexp"
@@ -46,10 +45,6 @@ func respondError(c *gin.Context, status int, code, message string) {
 			Message: message,
 		},
 	})
-}
-
-func respondNotImplemented(c *gin.Context, owner string) {
-	respondError(c, http.StatusNotImplemented, "not_implemented", fmt.Sprintf("TODO(%s)", owner))
 }
 
 // Healthz reports whether the HTTP server is up.

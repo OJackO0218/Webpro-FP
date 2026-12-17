@@ -241,3 +241,101 @@ func TestAuthErrorCases(t *testing.T) {
 		t.Fatalf("expected 401 for wrong password, got %d", badLogin.Code)
 	}
 }
+
+type testQuizRepo struct{ items []models.CodeQuiz }
+
+func (r *testQuizRepo) List(_ context.Context) ([]models.CodeQuiz, error) { return r.items, nil }
+func (r *testQuizRepo) GetByID(_ context.Context, _ uint64) (*models.CodeQuiz, error) {
+	return nil, repository.ErrNotFound
+}
+func (r *testQuizRepo) Create(_ context.Context, _ *models.CodeQuiz) error { return nil }
+func (r *testQuizRepo) Update(_ context.Context, _ *models.CodeQuiz) error { return nil }
+func (r *testQuizRepo) Delete(_ context.Context, _ uint64) error           { return nil }
+
+type testBugRepo struct{ items []models.BugQuestion }
+
+func (r *testBugRepo) List(_ context.Context) ([]models.BugQuestion, error) { return r.items, nil }
+func (r *testBugRepo) GetByID(_ context.Context, _ uint64) (*models.BugQuestion, error) {
+	return nil, repository.ErrNotFound
+}
+func (r *testBugRepo) Create(_ context.Context, _ *models.BugQuestion) error { return nil }
+func (r *testBugRepo) Update(_ context.Context, _ *models.BugQuestion) error { return nil }
+func (r *testBugRepo) Delete(_ context.Context, _ uint64) error              { return nil }
+
+type testSubRepo struct{ sub *models.Submission }
+
+func (r *testSubRepo) Create(_ context.Context, _ *models.Submission) error { return nil }
+func (r *testSubRepo) GetByID(_ context.Context, id uint64) (*models.Submission, error) {
+	if r.sub != nil && r.sub.ID == id {
+		return r.sub, nil
+	}
+	return nil, repository.ErrNotFound
+}
+func (r *testSubRepo) ListByUserID(_ context.Context, _ uint64) ([]models.Submission, error) {
+	return nil, nil
+}
+func (r *testSubRepo) UpdateResult(_ context.Context, _ *models.Submission) error { return nil }
+
+func TestRBACAndDTORedaction(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	sm := scs.New()
+	users := newFakeUserRepo()
+	engine := router.New(router.Deps{
+		SessionManager: sm,
+		Users:          users,
+		Quizzes: &testQuizRepo{items: []models.CodeQuiz{{
+			ID: 1, Title: "Print", Language: "python", CodeTemplate: `___("hi")`,
+			ExpectedOutput: "hi", CorrectAnswer: "SECRET_ANSWER", Explanation: "SECRET_EXPLANATION",
+		}}},
+		BugQuestions: &testBugRepo{items: []models.BugQuestion{{
+			ID: 1, Title: "Bug", Language: "c", BuggyCode: "int x = 1",
+			BugLineNumber: 1, FixedLine: "SECRET_FIX", ExpectedOutput: "1", Explanation: "SECRET_EXPLANATION",
+		}}},
+		Submissions: &testSubRepo{sub: &models.Submission{
+			ID: 99, UserID: 2, Language: "python", Status: "accepted",
+		}},
+		WebDir: "../../web",
+	})
+	h := sm.LoadAndSave(engine)
+
+	// Register regular user (ID 1).
+	regRec := doJSON(h, http.MethodPost, "/api/auth/register", map[string]string{
+		"username": "regular_user",
+		"email":    "regular@example.com",
+		"password": "validpassword123",
+	}, nil)
+	if regRec.Code != http.StatusCreated {
+		t.Fatalf("expected 201 on register, got %d", regRec.Code)
+	}
+	userCookies := regRec.Result().Cookies()
+
+	// 1. Regular user must get 403 on /api/admin/users.
+	adminRec := doJSON(h, http.MethodGet, "/api/admin/users", nil, userCookies)
+	if adminRec.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 for non-admin on /api/admin/users, got %d", adminRec.Code)
+	}
+
+	// 2. Regular user (ID 1) must get 403 on another user's (ID 2) submission.
+	subRec := doJSON(h, http.MethodGet, "/api/submissions/99", nil, userCookies)
+	if subRec.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 when viewing another user's submission, got %d", subRec.Code)
+	}
+
+	// 3. /api/quizzes must strip correct_answer and explanation.
+	quizRec := doJSON(h, http.MethodGet, "/api/quizzes", nil, userCookies)
+	if quizRec.Code != http.StatusOK {
+		t.Fatalf("expected 200 on /api/quizzes, got %d", quizRec.Code)
+	}
+	if strings.Contains(quizRec.Body.String(), "SECRET_ANSWER") || strings.Contains(quizRec.Body.String(), "SECRET_EXPLANATION") {
+		t.Fatalf("/api/quizzes leaked answer key or explanation: %s", quizRec.Body.String())
+	}
+
+	// 4. /api/bug-questions must strip bug_line_number, fixed_line, and explanation.
+	bugRec := doJSON(h, http.MethodGet, "/api/bug-questions", nil, userCookies)
+	if bugRec.Code != http.StatusOK {
+		t.Fatalf("expected 200 on /api/bug-questions, got %d", bugRec.Code)
+	}
+	if strings.Contains(bugRec.Body.String(), "bug_line_number") || strings.Contains(bugRec.Body.String(), "SECRET_FIX") || strings.Contains(bugRec.Body.String(), "SECRET_EXPLANATION") {
+		t.Fatalf("/api/bug-questions leaked answer key or explanation: %s", bugRec.Body.String())
+	}
+}

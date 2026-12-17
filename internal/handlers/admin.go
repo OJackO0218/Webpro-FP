@@ -54,15 +54,7 @@ func parseUintParam(c *gin.Context, name string) (uint64, bool) {
 }
 
 func (h *AdminHandler) sessionUserID(c *gin.Context) (uint64, bool) {
-	if h.sm == nil {
-		return 1, true
-	}
-	uid := h.sm.GetInt(c.Request.Context(), "user_id")
-	if uid <= 0 {
-		respondError(c, http.StatusUnauthorized, "unauthorized", "Authentication required")
-		return 0, false
-	}
-	return uint64(uid), true
+	return requireSessionUserID(c)
 }
 
 // --- Challenges CRUD ---
@@ -76,10 +68,17 @@ type challengeInput struct {
 }
 
 func (h *AdminHandler) ListChallenges(c *gin.Context) {
+	if h.challenges == nil {
+		respondError(c, http.StatusServiceUnavailable, "service_unavailable", "Challenge repository is not configured")
+		return
+	}
 	list, err := h.challenges.List(c.Request.Context())
 	if err != nil {
 		respondError(c, http.StatusInternalServerError, "internal_error", "Failed to list challenges")
 		return
+	}
+	if list == nil {
+		list = []models.Challenge{}
 	}
 	c.JSON(http.StatusOK, list)
 }
@@ -510,10 +509,17 @@ func (h *AdminHandler) DeleteBugQuestion(c *gin.Context) {
 // --- Users Management ---
 
 func (h *AdminHandler) ListUsers(c *gin.Context) {
+	if h.users == nil {
+		respondError(c, http.StatusServiceUnavailable, "service_unavailable", "User repository is not configured")
+		return
+	}
 	users, err := h.users.List(c.Request.Context())
 	if err != nil {
 		respondError(c, http.StatusInternalServerError, "internal_error", "Failed to list users")
 		return
+	}
+	if users == nil {
+		users = []models.User{}
 	}
 	// models.User has json:"-" on PasswordHash, and List returns []models.User directly.
 	c.JSON(http.StatusOK, users)
@@ -525,6 +531,10 @@ type updateUserRoleRequest struct {
 
 // UpdateUserRole updates a user's role ('user' or 'admin') and returns the updated user DTO.
 func (h *AdminHandler) UpdateUserRole(c *gin.Context) {
+	if h.users == nil {
+		respondError(c, http.StatusServiceUnavailable, "service_unavailable", "User repository is not configured")
+		return
+	}
 	id, ok := parseUintParam(c, "id")
 	if !ok {
 		return
